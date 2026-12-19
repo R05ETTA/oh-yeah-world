@@ -79,6 +79,12 @@ public class TiansuluoPinkScarfEntity extends TamableAnimal implements RangedAtt
         this.setTame(false, false);
     }
 
+    /** 已驯化的围巾罗始终显示原版名称牌，作为头顶浮动标记。 */
+    @Override
+    public boolean shouldShowName() {
+        return this.isTame() || super.shouldShowName();
+    }
+
     /** 禁用原版 FollowOwnerGoal 的 12 格自动瞬移，改为只使用寻路跟随。 */
     @Override
     public boolean shouldTryTeleportToOwner() {
