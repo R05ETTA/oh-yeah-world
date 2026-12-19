@@ -57,13 +57,11 @@ public final class BattleFaceProfile {
     public static final TiansuluoFoods FOODS = new TiansuluoFoods(FOOD_LIKED, FOOD_FAVORITE);
 
     /** 飞扑冷却时间。 */
-    public static final int POUNCE_COOLDOWN = 40;
-    /** 反击宣告语音约 3.90 秒，按 80 tick 计入服务端状态机。 */
-    public static final int RETALIATION_DECLARE_TICKS = 80;
-    /** 宣言结束后的实际反击窗口。 */
-    public static final int RETALIATION_TOTAL_TICKS = 100;
-    /** 野生战颜每轮扑击后保留仇恨的时间；驯化战颜不使用连续模式。 */
-    public static final int RETALIATION_MEMORY_TICKS = 1200;
+    public static final int POUNCE_COOLDOWN = 25;
+    /** 反击触发后的短蓄力提示时间。 */
+    public static final int RETALIATION_TELEGRAPH_TICKS = 15;
+    /** 蓄力结束后的追击与扑击窗口。 */
+    public static final int RETALIATION_ACTION_TICKS = 120;
 
     /** 飞扑水平最大初速度。 */
     public static final double POUNCE_HORIZONTAL_SPEED = 1.3D;

@@ -30,7 +30,6 @@ public final class PinkScarfGoalRegistrar {
         entity.goalSelector.addGoal(9, new RandomLookAroundGoal(entity));
 
         /* 只响应自身受击或主人直接攻击的目标，不自行寻找战斗目标。 */
-        entity.targetSelector.addGoal(1, new PinkScarfHurtByTargetGoal(entity));
-        entity.targetSelector.addGoal(2, new PinkScarfOwnerHurtTargetGoal(entity));
+        entity.targetSelector.addGoal(1, new PinkScarfOwnerHurtTargetGoal(entity));
     }
 }

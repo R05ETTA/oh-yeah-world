@@ -79,18 +79,19 @@ public final class PinkScarfProfile {
     );
     public static final TiansuluoFoods FOODS = new TiansuluoFoods(FOOD_LIKED, FOOD_FAVORITE);
 
-    /** 语音阶段结束后，原生 RangedAttackGoal 可继续使用该目标的时间。 */
-    public static final int RETALIATION_MEMORY_TICKS = 1200;
-    /** 复用的攻击宣告音约 3.90 秒，按 80 tick 计入服务端状态机。 */
-    public static final int ATTACK_DECLARE_TICKS = 80;
-    public static final int BURST_SHOTS = 6;
+    /** 反击窗口上限，避免目标失效或路径异常时一直保持反击状态。 */
+    public static final int RETALIATION_TIMEOUT_TICKS = 200;
+    /** 反击触发后的短蓄力提示时间。 */
+    public static final int ATTACK_DECLARE_TICKS = 15;
+    public static final int BURST_SHOTS = 3;
     /** 骑乘时由玩家攻击触发的短连射数量。 */
     public static final int RIDER_BURST_SHOTS = 3;
     /** 骑乘锁定目标时沿用标准远程攻击的抛物线抬升比例。 */
     public static final double RIDER_ARC_BOOST_PER_BLOCK = 0.2D;
     /** 单发音频约 0.62 秒；14 tick（0.70 秒）让每发声音基本完整后再进入下一发。 */
     public static final int BURST_INTERVAL_TICKS = 14;
-    public static final int BURST_COOLDOWN_TICKS = 60;
+    public static final int RETALIATION_COOLDOWN_TICKS = 25;
+    public static final int RIDER_BURST_COOLDOWN_TICKS = 60;
     public static final float RETALIATION_RANGE = 16.0F;
     public static final double RETALIATION_GOAL_SPEED = 1.25D;
     public static final double PROJECTILE_DAMAGE = 1.0D;

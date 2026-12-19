@@ -2,6 +2,8 @@ package com.ohyeah.ohyeahmod.entity.tiansuluopinkscarf;
 
 import com.ohyeah.ohyeahmod.advancement.ModAdvancementIds;
 import com.ohyeah.ohyeahmod.advancement.ModAdvancementTracker;
+import com.ohyeah.ohyeahmod.entity.tiansuluo.RetaliationFeedback;
+import com.ohyeah.ohyeahmod.entity.tiansuluo.RetaliationTargets;
 import com.ohyeah.ohyeahmod.entity.tiansuluo.TiansuluoPlayerNoticeDetector;
 import com.ohyeah.ohyeahmod.item.pinkscarf.PinkScarfRareDropLogic;
 import com.ohyeah.ohyeahmod.registry.ModEntityTypes;
@@ -150,23 +152,22 @@ public class TiansuluoPinkScarfEntity extends TamableAnimal implements RangedAtt
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
         if (hurt && !this.level().isClientSide && this.isAlive()) {
-            this.state.retaliationAnger().recordHit(
-                    amount,
-                    this.getMaxHealth(),
-                    this.level().getGameTime()
-            );
-            if (!this.isRetaliating()) {
-                this.level().broadcastEntityEvent(this, PinkScarfProfile.EVENT_HURT);
-            }
-            if (!this.isRiddenByOwner()
-                    && !this.isRetaliating()
-                    && source.getEntity() instanceof LivingEntity attacker
-                    && this.canRetaliateAgainst(attacker)
-                    && this.state.retaliationAnger().shouldTrigger(
-                            this.getHealth(),
-                            this.getMaxHealth(),
-                            this.getRandom())) {
-                this.beginHurtRetaliation(attacker);
+            this.level().broadcastEntityEvent(this, PinkScarfProfile.EVENT_HURT);
+            if (source.getEntity() instanceof LivingEntity attacker && this.canRetaliateAgainst(attacker)) {
+                this.state.retaliationAnger().recordHit(
+                        amount,
+                        this.getMaxHealth(),
+                        this.level().getGameTime()
+                );
+                RetaliationFeedback.spawnAnger(this.level(), this, 2);
+                if (!this.isRiddenByOwner()
+                        && !this.isRetaliating()
+                        && this.state.retaliationAnger().shouldTrigger(
+                                this.getHealth(),
+                                this.getMaxHealth(),
+                                this.getRandom())) {
+                    this.beginHurtRetaliation(attacker);
+                }
             }
         }
         return hurt;
@@ -197,7 +198,7 @@ public class TiansuluoPinkScarfEntity extends TamableAnimal implements RangedAtt
         );
         this.retaliationBurstShotsFired++;
         if (this.retaliationBurstShotsFired >= PinkScarfProfile.BURST_SHOTS) {
-            this.retaliationBurstCooldownTicks = PinkScarfProfile.BURST_COOLDOWN_TICKS;
+            this.retaliationBurstCooldownTicks = PinkScarfProfile.RETALIATION_COOLDOWN_TICKS;
         }
     }
 
@@ -277,9 +278,7 @@ public class TiansuluoPinkScarfEntity extends TamableAnimal implements RangedAtt
 
     public boolean tryStartRiderBurst(Player rider, Entity targetEntity) {
         if (!(targetEntity instanceof LivingEntity target)
-                || target == this
-                || (target instanceof TamableAnimal tame && tame.isOwnedBy(rider))
-                || !target.isAlive()
+                || !RetaliationTargets.canTarget(this, target)
                 || this.level().isClientSide
                 || this.isBaby()
                 || !this.isTame()
@@ -313,7 +312,7 @@ public class TiansuluoPinkScarfEntity extends TamableAnimal implements RangedAtt
             this.riderBurstShotsRemaining = 0;
             this.riderBurstNextShotTick = 0;
             this.riderBurstTarget = null;
-            this.riderBurstCooldownTicks = PinkScarfProfile.BURST_COOLDOWN_TICKS;
+            this.riderBurstCooldownTicks = PinkScarfProfile.RIDER_BURST_COOLDOWN_TICKS;
             return;
         }
         if (this.tickCount < this.riderBurstNextShotTick) {
@@ -350,7 +349,7 @@ public class TiansuluoPinkScarfEntity extends TamableAnimal implements RangedAtt
             this.riderBurstNextShotTick = this.tickCount + PinkScarfProfile.BURST_INTERVAL_TICKS;
         } else {
             this.riderBurstTarget = null;
-            this.riderBurstCooldownTicks = PinkScarfProfile.BURST_COOLDOWN_TICKS;
+            this.riderBurstCooldownTicks = PinkScarfProfile.RIDER_BURST_COOLDOWN_TICKS;
         }
     }
 
@@ -376,6 +375,7 @@ public class TiansuluoPinkScarfEntity extends TamableAnimal implements RangedAtt
                 inaccuracy
         );
         this.level().addFreshEntity(projectile);
+        RetaliationFeedback.spawnShotMuzzle(this.level(), muzzle.x, muzzle.y, muzzle.z);
         if (playSound) {
             this.level().broadcastEntityEvent(this, PinkScarfProfile.EVENT_ATTACK_SHOT);
         }
@@ -616,10 +616,7 @@ public class TiansuluoPinkScarfEntity extends TamableAnimal implements RangedAtt
     /* -------------------- 供 PinkScarfRetaliationGoal 使用的最小状态接口 -------------------- */
 
     boolean canRetaliateAgainst(@Nullable LivingEntity attacker) {
-        if (attacker == null || attacker == this || !attacker.isAlive()) {
-            return false;
-        }
-        return true;
+        return RetaliationTargets.canTarget(this, attacker);
     }
 
     void beginOwnerRetaliation(LivingEntity target) {
@@ -631,9 +628,12 @@ public class TiansuluoPinkScarfEntity extends TamableAnimal implements RangedAtt
     }
 
     private void beginRetaliation(LivingEntity target) {
+        if (!this.canRetaliateAgainst(target)) {
+            return;
+        }
         this.setTarget(target);
         this.state.retaliationAnger().reset();
-        this.retaliationTicksRemaining = PinkScarfProfile.RETALIATION_MEMORY_TICKS;
+        this.retaliationTicksRemaining = PinkScarfProfile.RETALIATION_TIMEOUT_TICKS;
         this.retaliationDeclareTicksRemaining = 0;
         this.retaliationDeclareStarted = false;
         this.retaliationBurstShotsFired = 0;
@@ -647,6 +647,7 @@ public class TiansuluoPinkScarfEntity extends TamableAnimal implements RangedAtt
         }
 
         this.retaliationDeclareStarted = true;
+        RetaliationFeedback.spawnAnger(this.level(), this, 8);
         if (this.isSilent() || this.state.isSilenced(this)) {
             this.retaliationDeclareTicksRemaining = 0;
             return;
@@ -678,6 +679,9 @@ public class TiansuluoPinkScarfEntity extends TamableAnimal implements RangedAtt
         }
 
         if (this.retaliationDeclareTicksRemaining > 0) {
+            if (this.retaliationDeclareTicksRemaining % 4 == 0) {
+                RetaliationFeedback.spawnAnger(this.level(), this, 1);
+            }
             this.retaliationDeclareTicksRemaining--;
             return;
         }

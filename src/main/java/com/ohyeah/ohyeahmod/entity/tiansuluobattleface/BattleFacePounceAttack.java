@@ -1,5 +1,6 @@
 package com.ohyeah.ohyeahmod.entity.tiansuluobattleface;
 
+import com.ohyeah.ohyeahmod.entity.tiansuluo.RetaliationFeedback;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -79,10 +80,11 @@ public final class BattleFacePounceAttack extends Goal {
             return;
         }
         if (target != this.committedTarget) {
-            // A newer hit may have replaced the target; leave the new retaliation state intact.
+            // A newer hit may have replaced the target; restart the approach for it.
+            this.committedTarget = target;
             this.entity.getNavigation().stop();
-            this.entity.setDeltaMovement(Vec3.ZERO);
             this.launched = false;
+            this.resolved = false;
             this.flightTicksRemaining = BattleFaceProfile.POUNCE_MAX_FLIGHT_TICKS;
             return;
         }
@@ -91,7 +93,6 @@ public final class BattleFacePounceAttack extends Goal {
 
         if (this.isDeclarationPhase()) {
             this.entity.getNavigation().stop();
-            this.entity.setDeltaMovement(Vec3.ZERO);
             this.launched = false;
             this.flightTicksRemaining = BattleFaceProfile.POUNCE_MAX_FLIGHT_TICKS;
             return;
@@ -116,6 +117,7 @@ public final class BattleFacePounceAttack extends Goal {
 
         this.flightTicksRemaining--;
         if (this.entity.onGround() || this.flightTicksRemaining <= 0) {
+            RetaliationFeedback.spawnLandingDust(this.entity.level(), this.entity);
             this.finishAttempt();
         }
     }
@@ -148,6 +150,7 @@ public final class BattleFacePounceAttack extends Goal {
         );
         this.entity.hasImpulse = true;
         this.launched = true;
+        RetaliationFeedback.spawnLaunchDust(this.entity.level(), this.entity);
     }
 
     private boolean tryResolveHit(LivingEntity target) {
@@ -160,6 +163,7 @@ public final class BattleFacePounceAttack extends Goal {
         }
 
         this.entity.doHurtTarget(target);
+        RetaliationFeedback.spawnImpact(this.entity.level(), target);
         this.finishAttempt();
         return true;
     }
@@ -167,18 +171,14 @@ public final class BattleFacePounceAttack extends Goal {
     private void finishAttempt() {
         if (this.resolved) return;
         this.resolved = true;
-        boolean shouldPlayEnd = this.entity.state().isRetaliationDeclareStarted();
-        // 野生战颜保留有效仇恨并在冷却后继续扑击；驯化战颜只完成这一轮。
-        boolean continueRetaliation = !this.entity.isTame()
-                && this.entity.getTarget() != null
-                && this.entity.getTarget().isAlive();
-        this.entity.state().setRetaliationTicksRemaining(
-                continueRetaliation ? BattleFaceProfile.RETALIATION_MEMORY_TICKS : 0
-        );
-        this.entity.state().setPounceCooldownTicks(BattleFaceProfile.POUNCE_COOLDOWN);
-        if (!continueRetaliation) {
-            this.entity.setTarget(null);
-        }
+        BattleFaceState state = this.entity.state();
+        boolean shouldPlayEnd = state.isRetaliationDeclareStarted();
+        state.setRetaliationTicksRemaining(0);
+        state.setRetaliationDeclareTicksRemaining(0);
+        state.setRetaliationDeclareStarted(false);
+        state.setPounceCooldownTicks(BattleFaceProfile.POUNCE_COOLDOWN);
+        state.retaliationAnger().reset();
+        this.entity.setTarget(null);
         if (shouldPlayEnd) {
             this.entity.level().broadcastEntityEvent(this.entity, BattleFaceProfile.EVENT_ATTACK_END);
         }

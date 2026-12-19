@@ -2,6 +2,7 @@ package com.ohyeah.ohyeahmod.entity.tiansuluobattleface;
 
 import com.ohyeah.ohyeahmod.advancement.ModAdvancementIds;
 import com.ohyeah.ohyeahmod.advancement.ModAdvancementTracker;
+import com.ohyeah.ohyeahmod.entity.tiansuluo.RetaliationTargets;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
@@ -17,7 +18,11 @@ public final class BattleFaceOwnerHurtTargetGoal extends OwnerHurtTargetGoal {
 
     @Override
     public boolean canUse() {
-        return this.battleFace.state().getRetaliationTicksRemaining() <= 0 && super.canUse();
+        if (this.battleFace.state().getRetaliationTicksRemaining() > 0 || !super.canUse()) {
+            return false;
+        }
+        LivingEntity owner = this.battleFace.getOwner();
+        return owner != null && RetaliationTargets.canTarget(this.battleFace, owner.getLastHurtMob());
     }
 
     @Override

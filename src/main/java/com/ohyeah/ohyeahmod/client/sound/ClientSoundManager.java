@@ -55,14 +55,15 @@ public final class ClientSoundManager {
     public static final int PRIORITY_NOTICE_PLAYER = 45;
     public static final int PRIORITY_EAT = 60;
     public static final int PRIORITY_EAT_FAVORITE = 65;
-    public static final int PRIORITY_ATTACK_SHOT = 70;
     public static final int PRIORITY_BREED_SUCCESS = 70;
-    /** 受击高于普通动作，但低于宣言和剪毛反应。 */
-    public static final int PRIORITY_HURT = 95;
-    public static final int PRIORITY_ATTACK_DECLARE = 96;
+    /** 宣言音只作为蓄力提示，允许被发射音、受击音和收尾音打断。 */
+    public static final int PRIORITY_ATTACK_DECLARE = 90;
+    public static final int PRIORITY_ATTACK_SHOT = 94;
+    /** 阶段结束事件收尾当前攻击链，但不能覆盖受击反馈。 */
+    public static final int PRIORITY_ATTACK_END = 96;
     public static final int PRIORITY_SHEAR = 97;
-    /** 阶段结束事件需要能够收尾宣言或发射音，但不能覆盖死亡音。 */
-    public static final int PRIORITY_ATTACK_END = 98;
+    /** 受击反馈始终高于反击过程，仅低于死亡音。 */
+    public static final int PRIORITY_HURT = 98;
     public static final int PRIORITY_DEATH = 100;
 
 

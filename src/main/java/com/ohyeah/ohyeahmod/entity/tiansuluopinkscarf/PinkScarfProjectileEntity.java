@@ -4,6 +4,8 @@ import com.ohyeah.ohyeahmod.registry.ModEntityTypes;
 import com.ohyeah.ohyeahmod.registry.ModItems;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -48,6 +50,9 @@ public class PinkScarfProjectileEntity extends ThrowableItemProjectile {
             for (int i = 0; i < 8; i++) {
                 this.level().addParticle(particle, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
             }
+            for (int i = 0; i < 4; i++) {
+                this.level().addParticle(ParticleTypes.CRIT, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
+            }
         }
     }
 
@@ -62,6 +67,16 @@ public class PinkScarfProjectileEntity extends ThrowableItemProjectile {
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (!this.level().isClientSide) {
+            this.level().playSound(
+                    null,
+                    this.getX(),
+                    this.getY(),
+                    this.getZ(),
+                    SoundEvents.ARROW_HIT,
+                    SoundSource.NEUTRAL,
+                    0.65F,
+                    1.2F
+            );
             this.level().broadcastEntityEvent(this, (byte) 3);
             this.discard();
         }

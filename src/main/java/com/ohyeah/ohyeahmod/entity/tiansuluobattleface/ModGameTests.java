@@ -10,6 +10,7 @@ import com.ohyeah.ohyeahmod.registry.ModBlocks;
 import com.ohyeah.ohyeahmod.registry.ModItems;
 import com.ohyeah.ohyeahmod.entity.suxia.SuxiaEntity;
 import com.ohyeah.ohyeahmod.entity.suxia.SuxiaProfile;
+import com.ohyeah.ohyeahmod.entity.logic.SleepWakeGameplayCoordinator;
 import com.ohyeah.ohyeahmod.entity.suxia.SuxiaLuanluanProjectileEntity;
 import com.ohyeah.ohyeahmod.entity.tiansuluo.RetaliationAnger;
 import com.ohyeah.ohyeahmod.entity.tiansuluopinkscarf.PinkScarfLayEggGoal;
@@ -350,6 +351,11 @@ public final class ModGameTests {
         BlockPos relativeBedPos = new BlockPos(3, 1, 3);
         helper.setBlock(relativeBedPos, Blocks.RED_BED);
         BlockPos bedPos = helper.absolutePos(relativeBedPos);
+        // 网格中相邻测试结构可能遗留实体，先清理 16 格范围以保证本测试独立。
+        helper.getLevel().getEntitiesOfClass(
+                TiansuluoPinkScarfEntity.class,
+                new AABB(bedPos).inflate(SleepWakeGameplayCoordinator.SLEEP_WAKE_RADIUS)
+        ).forEach(entity -> entity.discard());
         var player = helper.makeMockServerPlayerInLevel();
 
         helper.assertTrue(
@@ -432,6 +438,82 @@ public final class ModGameTests {
             helper.succeed();
         });
     }
+    @SuppressWarnings("removal")
+    @GameTest(template = TEMPLATE, batch = "ohyeah_voice_chain", timeoutTicks = 60)
+    public static void tamedSpeciesIgnoreOwnerAndSameOwnerPets(GameTestHelper helper) {
+        var owner = helper.makeMockServerPlayerInLevel();
+        TiansuluoPinkScarfEntity scarfOwnerHit = helper.spawn(
+                ModEntityTypes.TIANSULUO_PINK_SCARF.get(),
+                new BlockPos(2, 1, 2)
+        );
+        TiansuluoPinkScarfEntity scarfPetHit = helper.spawn(
+                ModEntityTypes.TIANSULUO_PINK_SCARF.get(),
+                new BlockPos(3, 1, 2)
+        );
+        TiansuluoPinkScarfEntity sameOwnerPet = helper.spawn(
+                ModEntityTypes.TIANSULUO_PINK_SCARF.get(),
+                new BlockPos(4, 1, 2)
+        );
+        TiansuluoBattleFaceEntity battleFace = helper.spawn(
+                ModEntityTypes.TIANSULUO_BATTLE_FACE.get(),
+                new BlockPos(5, 1, 2)
+        );
+        var cow = helper.spawn(EntityType.COW, new BlockPos(7, 1, 2));
+        for (TiansuluoPinkScarfEntity entity : new TiansuluoPinkScarfEntity[]{scarfOwnerHit, scarfPetHit, sameOwnerPet}) {
+            entity.tame(owner);
+        }
+        battleFace.tame(owner);
+
+        helper.runAtTickTime(1, () -> {
+            scarfOwnerHit.hurt(scarfOwnerHit.damageSources().playerAttack(owner), 2.0F);
+            helper.assertValueEqual(scarfOwnerHit.state().retaliationAnger().anger(), 0, "Owner damage must not build Scarf Luo anger");
+            helper.assertTrue(scarfOwnerHit.getTarget() == null, "Owner must not become a Scarf Luo retaliate target");
+
+            scarfPetHit.hurt(scarfPetHit.damageSources().mobAttack(sameOwnerPet), 2.0F);
+            helper.assertValueEqual(scarfPetHit.state().retaliationAnger().anger(), 0, "Same-owner pet damage must not build Scarf Luo anger");
+            helper.assertTrue(scarfPetHit.getTarget() == null, "Same-owner pet must not become a Scarf Luo retaliate target");
+
+            battleFace.beginOwnerRetaliation(owner);
+            helper.assertTrue(battleFace.getTarget() == null, "Owner must not become a Battle Face retaliate target");
+            battleFace.beginOwnerRetaliation(sameOwnerPet);
+            helper.assertTrue(battleFace.getTarget() == null, "Same-owner pet must not become a Battle Face retaliate target");
+
+            TiansuluoPinkScarfEntity wildScarf = helper.spawn(
+                    ModEntityTypes.TIANSULUO_PINK_SCARF.get(),
+                    new BlockPos(2, 1, 4)
+            );
+            wildScarf.hurt(wildScarf.damageSources().mobAttack(cow), 10.0F);
+            helper.assertTrue(wildScarf.getTarget() == cow, "Wild Scarf Luo should still retaliate against a hostile mob");
+            scarfOwnerHit.discard();
+            scarfPetHit.discard();
+            sameOwnerPet.discard();
+            battleFace.discard();
+            wildScarf.discard();
+            cow.discard();
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, batch = "ohyeah_voice_chain", timeoutTicks = 120)
+    public static void battleFaceRetaliationEndsAfterOnePounce(GameTestHelper helper) {
+        TiansuluoBattleFaceEntity battleFace = helper.spawn(
+                ModEntityTypes.TIANSULUO_BATTLE_FACE.get(),
+                new BlockPos(2, 1, 2)
+        );
+        var target = helper.spawn(EntityType.COW, new BlockPos(5, 1, 2));
+
+        helper.runAtTickTime(1, () -> battleFace.hurt(battleFace.damageSources().mobAttack(target), 20.0F));
+        helper.runAtTickTime(100, () -> {
+            helper.assertTrue(battleFace.getTarget() == null, "Battle Face should clear its target after one pounce");
+            helper.assertValueEqual(
+                    battleFace.state().getRetaliationTicksRemaining(),
+                    0,
+                    "Battle Face must not keep a hidden retaliation memory after the pounce"
+            );
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = TEMPLATE, batch = "ohyeah_voice_chain", timeoutTicks = 40)
     public static void battleFaceGuaranteesRetaliationAfterRepeatedHits(GameTestHelper helper) {
         TiansuluoBattleFaceEntity battleFace = helper.spawn(

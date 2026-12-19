@@ -1,5 +1,7 @@
 package com.ohyeah.ohyeahmod.entity.tiansuluobattleface;
 
+import com.ohyeah.ohyeahmod.entity.tiansuluo.RetaliationFeedback;
+import com.ohyeah.ohyeahmod.entity.tiansuluo.RetaliationTargets;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -14,21 +16,20 @@ public final class BattleFaceRetaliationController {
         if (!hurt || entity.level().isClientSide || !entity.isAlive()) {
             return;
         }
+        if (!(source.getEntity() instanceof LivingEntity attacker)
+                || !RetaliationTargets.canTarget(entity, attacker)) {
+            return;
+        }
 
         BattleFaceState state = entity.state();
         long gameTime = entity.level().getGameTime();
         state.retaliationAnger().recordHit(amount, entity.getMaxHealth(), gameTime);
+        RetaliationFeedback.spawnAnger(entity.level(), entity, 2);
 
-        // 正在宣言或攻击时不重启当前攻击链；本次伤害仍然已经计入怒气。
+        // 一次触发对应一轮完整扑击；当前攻击链未结束时只保留受击反馈。
         if (state.getRetaliationTicksRemaining() > 0 && entity.getTarget() != null) {
             return;
         }
-        if (!(source.getEntity() instanceof LivingEntity attacker)
-                || attacker == entity
-                || !attacker.isAlive()) {
-            return;
-        }
-
         if (state.retaliationAnger().shouldTrigger(
                 entity.getHealth(),
                 entity.getMaxHealth(),
@@ -38,19 +39,18 @@ public final class BattleFaceRetaliationController {
     }
 
     public void onOwnerHurtTarget(TiansuluoBattleFaceEntity entity, LivingEntity target) {
-        if (entity.level().isClientSide
-                || !entity.isAlive()
-                || target == null
-                || target == entity
-                || !target.isAlive()) {
+        if (entity.level().isClientSide || !entity.isAlive()) {
             return;
         }
         this.begin(entity, target);
     }
 
     private void begin(TiansuluoBattleFaceEntity entity, LivingEntity target) {
+        if (!RetaliationTargets.canTarget(entity, target)) {
+            return;
+        }
         BattleFaceState state = entity.state();
-        state.setRetaliationTicksRemaining(BattleFaceProfile.RETALIATION_TOTAL_TICKS);
+        state.setRetaliationTicksRemaining(BattleFaceProfile.RETALIATION_ACTION_TICKS);
         state.setRetaliationDeclareTicksRemaining(0);
         state.setRetaliationDeclareStarted(false);
         state.setPounceCooldownTicks(0);
@@ -66,12 +66,13 @@ public final class BattleFaceRetaliationController {
         }
 
         state.setRetaliationDeclareStarted(true);
+        RetaliationFeedback.spawnAnger(entity.level(), entity, 8);
         if (entity.isSilent() || state.isSilenced(entity)) {
             state.setRetaliationDeclareTicksRemaining(0);
             return;
         }
 
-        state.setRetaliationDeclareTicksRemaining(BattleFaceProfile.RETALIATION_DECLARE_TICKS);
+        state.setRetaliationDeclareTicksRemaining(BattleFaceProfile.RETALIATION_TELEGRAPH_TICKS);
         entity.level().broadcastEntityEvent(entity, BattleFaceProfile.EVENT_ATTACK_DECLARE);
     }
 
@@ -101,6 +102,9 @@ public final class BattleFaceRetaliationController {
         }
 
         if (state.getRetaliationDeclareTicksRemaining() > 0) {
+            if (state.getRetaliationDeclareTicksRemaining() % 4 == 0) {
+                RetaliationFeedback.spawnAnger(entity.level(), entity, 1);
+            }
             state.decrementRetaliationDeclareTicks();
             return;
         }
@@ -116,8 +120,6 @@ public final class BattleFaceRetaliationController {
         boolean wasActive = state.getRetaliationTicksRemaining() > 0
                 || state.isRetaliationDeclareStarted()
                 || entity.getTarget() != null;
-        boolean shouldPlayEnd = state.isRetaliationDeclareStarted()
-                && state.getRetaliationDeclareTicksRemaining() > 0;
         state.setRetaliationTicksRemaining(0);
         state.setRetaliationDeclareTicksRemaining(0);
         state.setRetaliationDeclareStarted(false);
@@ -125,7 +127,7 @@ public final class BattleFaceRetaliationController {
             state.retaliationAnger().reset();
         }
         entity.setTarget(null);
-        if (shouldPlayEnd) {
+        if (wasActive) {
             entity.level().broadcastEntityEvent(entity, BattleFaceProfile.EVENT_ATTACK_END);
         }
     }

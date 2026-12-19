@@ -36,6 +36,7 @@ public class SuxiaEntity extends WaterAnimal {
     private float swimSpeed;
     private float prevSwimProgress;
     private float swimProgress;
+    private int hurtShotCooldownTicks;
     private final SuxiaClientFeedback feedback = new SuxiaClientFeedback();
     public SuxiaEntity(EntityType<? extends SuxiaEntity> entityType, Level level) {
         super(entityType, level);
@@ -103,7 +104,10 @@ public class SuxiaEntity extends WaterAnimal {
         boolean hurt = super.hurt(source, amount);
         if (hurt && !this.level().isClientSide && this.isAlive() && this.isInWaterOrBubble()) {
             this.level().broadcastEntityEvent(this, SuxiaProfile.EVENT_HURT);
-            this.fireLuanluanAt(source.getEntity());
+            if (this.hurtShotCooldownTicks <= 0) {
+                this.fireLuanluanAt(source.getEntity());
+                this.hurtShotCooldownTicks = SuxiaProfile.HURT_SHOT_COOLDOWN_TICKS;
+            }
         }
         return hurt;
     }
@@ -124,6 +128,17 @@ public class SuxiaEntity extends WaterAnimal {
         double deltaX = livingTarget.getX() - muzzle.x;
         double deltaY = livingTarget.getY() + livingTarget.getBbHeight() * 0.5D - muzzle.y;
         double deltaZ = livingTarget.getZ() - muzzle.z;
+        serverLevel.sendParticles(
+                ParticleTypes.BUBBLE,
+                muzzle.x,
+                muzzle.y,
+                muzzle.z,
+                4,
+                0.08D,
+                0.08D,
+                0.08D,
+                0.02D
+        );
 
         SuxiaLuanluanProjectileEntity projectile = new SuxiaLuanluanProjectileEntity(serverLevel, this);
         projectile.setDamage(SuxiaProfile.LUANLUAN_PROJECTILE_DAMAGE);
@@ -143,6 +158,9 @@ public class SuxiaEntity extends WaterAnimal {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (!this.level().isClientSide && this.hurtShotCooldownTicks > 0) {
+            this.hurtShotCooldownTicks--;
+        }
         if (this.level().isClientSide) {
             this.feedback.tickClient(this);
         }

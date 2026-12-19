@@ -31,6 +31,7 @@ public final class SuxiaProfile {
     public static final byte EVENT_LUANLUAN_SHOT = -98;
     public static final float LUANLUAN_PROJECTILE_SPEED = 1.2F;
     public static final float LUANLUAN_PROJECTILE_DAMAGE = 1.0F;
+    public static final int HURT_SHOT_COOLDOWN_TICKS = 10;
     private SuxiaProfile() {
     }
 

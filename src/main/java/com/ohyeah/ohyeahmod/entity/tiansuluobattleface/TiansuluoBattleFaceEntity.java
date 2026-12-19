@@ -139,9 +139,7 @@ public class TiansuluoBattleFaceEntity extends TamableAnimal {
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
         if (hurt && !this.level().isClientSide && this.isAlive()) {
-            if (this.state.getRetaliationTicksRemaining() <= 0 || this.getTarget() == null) {
-                this.level().broadcastEntityEvent(this, BattleFaceProfile.EVENT_HURT);
-            }
+            this.level().broadcastEntityEvent(this, BattleFaceProfile.EVENT_HURT);
         }
         this.retaliation.onHurt(this, hurt, source, amount);
         return hurt;
