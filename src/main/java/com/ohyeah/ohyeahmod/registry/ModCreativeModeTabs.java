@@ -31,7 +31,8 @@ public final class ModCreativeModeTabs {
                                 ModItems.TIANSULUO_PINK_SCARF_LUANLUAN_BLOCK,
                                 ModItems.TIANSULUO_BATTLE_FACE_LUANLUAN_BLOCK,
                                 ModItems.XIAMI_HUHU,
-                                ModItems.CHIPS
+                                ModItems.CHIPS,
+                                ModItems.PINK_SCARF_WARM_SCARF
                         ).forEach(item -> output.accept(item.get()));
                     })
                     .build()

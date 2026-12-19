@@ -27,6 +27,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleItem(ModItems.SUXIA_EGG);
         simpleItem(ModItems.XIAMI_HUHU);
         simpleItem(ModItems.CHIPS);
+        simpleItem(ModItems.PINK_SCARF_WARM_SCARF);
 
         // --- 方块物品 ---
         blockItem(ModItems.TIANSULUO_PINK_SCARF_LUANLUAN_BLOCK);

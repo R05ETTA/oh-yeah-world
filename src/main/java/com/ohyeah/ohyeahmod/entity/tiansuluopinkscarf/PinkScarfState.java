@@ -21,11 +21,13 @@ public final class PinkScarfState {
     private static final String TAG_EGG_BLOCK_PLACING_COUNTER = "LuanluanBlockPlacingCounter";
     private static final String TAG_NOTICED_PLAYER = "NoticedPlayer";
     private static final String TAG_CARRIED_EGG_COUNT = "CarriedEggCount";
+    private static final String TAG_RARE_SCARF_DROP_ELIGIBLE = "RareScarfDropEligible";
 
     private @Nullable BlockPos eggBlockTargetPos;
     private int eggBlockPlacingCounter;
     private boolean noticedPlayer;
     private int carriedEggCount = PinkScarfProfile.LUANLUAN_MIN_COUNT;
+    private boolean rareScarfDropEligible;
     private final RetaliationAnger retaliationAnger = new RetaliationAnger();
 
     public static void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -44,6 +46,7 @@ public final class PinkScarfState {
         nbt.putInt(TAG_EGG_BLOCK_PLACING_COUNTER, this.eggBlockPlacingCounter);
         nbt.putBoolean(TAG_NOTICED_PLAYER, this.noticedPlayer);
         nbt.putInt(TAG_CARRIED_EGG_COUNT, this.carriedEggCount);
+        nbt.putBoolean(TAG_RARE_SCARF_DROP_ELIGIBLE, this.rareScarfDropEligible);
     }
 
     public void readAdditionalSaveData(TiansuluoPinkScarfEntity entity, CompoundTag nbt) {
@@ -62,6 +65,7 @@ public final class PinkScarfState {
         this.carriedEggCount = carrying
                 ? this.clampEggCount(nbt.getInt(TAG_CARRIED_EGG_COUNT))
                 : PinkScarfProfile.LUANLUAN_MIN_COUNT;
+        this.rareScarfDropEligible = nbt.getBoolean(TAG_RARE_SCARF_DROP_ELIGIBLE);
     }
     public RetaliationAnger retaliationAnger() {
         return this.retaliationAnger;
@@ -109,6 +113,14 @@ public final class PinkScarfState {
 
     public void setCarriedEggCount(int count) {
         this.carriedEggCount = this.clampEggCount(count);
+    }
+
+    public boolean isRareScarfDropEligible() {
+        return this.rareScarfDropEligible;
+    }
+
+    public void setRareScarfDropEligible(boolean eligible) {
+        this.rareScarfDropEligible = eligible;
     }
 
     private int clampEggCount(int count) {

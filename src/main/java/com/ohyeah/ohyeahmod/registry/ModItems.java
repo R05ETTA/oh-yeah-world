@@ -3,8 +3,11 @@ package com.ohyeah.ohyeahmod.registry;
 import com.ohyeah.ohyeahmod.OhYeah;
 import com.ohyeah.ohyeahmod.item.ChipsItem;
 import com.ohyeah.ohyeahmod.item.XiamiHuhuItem;
+import com.ohyeah.ohyeahmod.item.pinkscarf.PinkScarfWearableItem;
+import com.ohyeah.ohyeahmod.item.pinkscarf.PinkScarfWearableProfile;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -43,6 +46,15 @@ public final class ModItems {
     // ====================================================================================
     public static final DeferredItem<Item> XIAMI_HUHU = ITEMS.register("xiami_huhu", XiamiHuhuItem::new);
     public static final DeferredItem<Item> CHIPS = ITEMS.register("chips", ChipsItem::new);
+    public static final DeferredItem<PinkScarfWearableItem> PINK_SCARF_WARM_SCARF = ITEMS.register(
+            "pink_scarf_warm_scarf",
+            () -> new PinkScarfWearableItem(
+                    ModArmorMaterials.PINK_SCARF,
+                    new Item.Properties()
+                            .durability(PinkScarfWearableProfile.MAX_DURABILITY)
+                            .rarity(Rarity.EPIC)
+            )
+    );
 
     private ModItems() {
     }

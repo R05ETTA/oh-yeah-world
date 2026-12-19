@@ -26,6 +26,7 @@ public final class ModAdvancementIds {
     public static final String EAT_XIAMI_HUHU = "eat_xiami_huhu";
     public static final String FULL_LUANLUAN_NEST = "full_luanluan_nest";
     public static final String SUXIA_LUANLUAN_SHOT = "suxia_luanluan_shot";
+    public static final String ONE_PERCENT_WARMTH = "one_percent_warmth";
 
     private ModAdvancementIds() {
     }

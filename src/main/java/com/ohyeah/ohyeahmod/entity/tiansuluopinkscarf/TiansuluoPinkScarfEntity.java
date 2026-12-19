@@ -3,6 +3,7 @@ package com.ohyeah.ohyeahmod.entity.tiansuluopinkscarf;
 import com.ohyeah.ohyeahmod.advancement.ModAdvancementIds;
 import com.ohyeah.ohyeahmod.advancement.ModAdvancementTracker;
 import com.ohyeah.ohyeahmod.entity.tiansuluo.TiansuluoPlayerNoticeDetector;
+import com.ohyeah.ohyeahmod.item.pinkscarf.PinkScarfRareDropLogic;
 import com.ohyeah.ohyeahmod.registry.ModEntityTypes;
 import com.ohyeah.ohyeahmod.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -112,6 +113,9 @@ public class TiansuluoPinkScarfEntity extends TamableAnimal implements RangedAtt
             @Nullable SpawnGroupData spawnGroupData
     ) {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        this.state.setRareScarfDropEligible(
+                spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION
+        );
         if (spawnType == MobSpawnType.SPAWN_EGG || spawnType == MobSpawnType.BREEDING) {
             this.setAge(PinkScarfProfile.BABY_AGE_TICKS);
         }
@@ -404,6 +408,7 @@ public class TiansuluoPinkScarfEntity extends TamableAnimal implements RangedAtt
                     PinkScarfProfile.randomLuanluanCount(this.getRandom())
             ));
         }
+        PinkScarfRareDropLogic.tryDrop(this, level, source);
     }
 
     @Override

@@ -52,6 +52,11 @@ public abstract class ModLangProvider extends LanguageProvider {
 
             addItem(ModItems.XIAMI_HUHU, "Xiami Huhu");
             addItem(ModItems.CHIPS, "Potato Chips");
+            addItem(ModItems.PINK_SCARF_WARM_SCARF, "Qu-Chang Scarf");
+            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".desc", "Still carrying the warmth of a Scarf Luo.");
+            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".warmth", "Warm Fleece: 75% slower freezing buildup and 50% less freezing damage.");
+            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".wear", "Powder-snow warmth slowly consumes durability.");
+            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".dormant", "The scarf has faded. Repair it with red wool.");
 
             // Blocks
             addBlock(ModBlocks.TIANSULUO_PINK_SCARF_LUANLUAN_BLOCK, "Scarf Luo Luanluan Block");
@@ -118,6 +123,7 @@ public abstract class ModLangProvider extends LanguageProvider {
             addAdvancement("tame_scarf_luo", "A New Companion", "Tame a Scarf Luo.");
             addAdvancement("ride_scarf_luo", "No Saddle Needed", "Ride an adult Scarf Luo as its owner.");
             addAdvancement("rider_attack", "Target Acquired", "While riding a Scarf Luo, attack a target and fire a three-shot burst together.");
+            addAdvancement("one_percent_warmth", "One Percent of Warmth", "Pick up Qu-Chang Scarf.");
             addAdvancement("tame_battle_face", "A Fierce Companion", "Tame a Battle Face.");
             addAdvancement("owner_combat", "Fight Together", "Let a tamed Tiansuluo join your attack.");
             addAdvancement("sit_companion", "Sit, Stay, Good Tiansuluo", "Order a tamed Tiansuluo to sit.");
@@ -164,6 +170,11 @@ public abstract class ModLangProvider extends LanguageProvider {
 
             addItem(ModItems.XIAMI_HUHU, "虾米糊糊");
             addItem(ModItems.CHIPS, "薯片");
+            addItem(ModItems.PINK_SCARF_WARM_SCARF, "区肠围巾");
+            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".desc", "还保留着围巾罗身上的温暖气息。");
+            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".warmth", "暖绒：冻结积累降低75%，冻结伤害降低50%。");
+            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".wear", "在细雪中持续保暖会缓慢消耗耐久。");
+            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".dormant", "围巾已经褪色，需要用红色羊毛修复。");
 
             // Blocks
             addBlock(ModBlocks.TIANSULUO_PINK_SCARF_LUANLUAN_BLOCK, "天素罗亚种_围巾罗栾栾块");
@@ -230,6 +241,7 @@ public abstract class ModLangProvider extends LanguageProvider {
             addAdvancement("tame_scarf_luo", "新的伙伴", "驯服一只围巾罗。");
             addAdvancement("ride_scarf_luo", "不用鞍也能骑", "作为主人骑乘一只成年围巾罗。");
             addAdvancement("rider_attack", "准星齐射", "骑乘围巾罗攻击目标，让它一起发射三发投射物。");
+            addAdvancement("one_percent_warmth", "百分之一的温度", "拾取一条区肠围巾。");
             addAdvancement("tame_battle_face", "勇敢的伙伴", "驯服一只战斗脸。");
             addAdvancement("owner_combat", "并肩作战", "让已驯服的天素罗加入你的战斗。");
             addAdvancement("sit_companion", "坐好，别乱跑", "命令一只驯服的天素罗坐下。");

@@ -1,6 +1,7 @@
 package com.ohyeah.ohyeahmod;
 
 import com.ohyeah.ohyeahmod.client.ClientEntityRenderers;
+import com.ohyeah.ohyeahmod.client.PinkScarfClientExtensions;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -22,11 +23,13 @@ public class OhYeahClient {
 
         // [注册生命周期事件]
         modEventBus.addListener(this::onClientSetup);
+        modEventBus.addListener(PinkScarfClientExtensions::register);
         
         // [注册客户端渲染器事件]
         // NeoForge 1.21+ 规范：放弃使用 @EventBusSubscriber(bus=MOD)，直接在总线上绑定方法
         modEventBus.addListener(ClientEntityRenderers::onRegisterLayerDefinitions);
         modEventBus.addListener(ClientEntityRenderers::onRegisterRenderers);
+        modEventBus.addListener(ClientEntityRenderers::onAddLayers);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {

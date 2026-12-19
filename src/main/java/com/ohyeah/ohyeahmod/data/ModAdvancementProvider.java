@@ -54,6 +54,20 @@ public final class ModAdvancementProvider implements AdvancementProvider.Advance
         AdvancementHolder tameScarf = saveTask(saver, existingFileHelper, meetScarf, ModAdvancementIds.TAME_SCARF_LUO, ModItems.CHIPS.get());
         AdvancementHolder rideScarf = saveTask(saver, existingFileHelper, tameScarf, ModAdvancementIds.RIDE_SCARF_LUO, ModItems.TIANSULUO_PINK_SCARF_EGG.get());
         saveTask(saver, existingFileHelper, rideScarf, ModAdvancementIds.RIDER_ATTACK, ModItems.TIANSULUO_PINK_SCARF_EGG.get());
+        Advancement.Builder.advancement()
+                .parent(meetScarf)
+                .display(
+                        ModItems.PINK_SCARF_WARM_SCARF.get(),
+                        title(ModAdvancementIds.ONE_PERCENT_WARMTH),
+                        description(ModAdvancementIds.ONE_PERCENT_WARMTH),
+                        null,
+                        AdvancementType.CHALLENGE,
+                        true,
+                        true,
+                        false
+                )
+                .addCriterion("complete", impossible())
+                .save(saver, ModAdvancementIds.id(ModAdvancementIds.ONE_PERCENT_WARMTH), existingFileHelper);
         saveTask(saver, existingFileHelper, meetBattle, ModAdvancementIds.TAME_BATTLE_FACE, ModItems.CHIPS.get());
         saveTask(saver, existingFileHelper, root, ModAdvancementIds.OWNER_COMBAT, ModItems.CHIPS.get());
         saveTask(saver, existingFileHelper, root, ModAdvancementIds.SIT_COMPANION, Items.LEAD);
