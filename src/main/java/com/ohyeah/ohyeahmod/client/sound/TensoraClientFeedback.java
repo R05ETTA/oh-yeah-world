@@ -9,7 +9,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.List;
 
-/** 独立天素罗客户端声音反馈：普通语音与围巾罗语音按 hasScarf() 切换。 */
+/** 独立天素罗客户端声音反馈：普通语音与围巾语音按 hasScarf() 切换。 */
 public final class TensoraClientFeedback {
     private TensoraClientFeedback() {
     }

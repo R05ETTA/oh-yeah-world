@@ -8,7 +8,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 天素罗围巾状态下的围巾罗语音环境音池；仅在 hasScarf() 时启用。 */
+/** 天素罗围巾状态下的围巾语音环境音池；仅在 hasScarf() 时启用。 */
 @OnlyIn(Dist.CLIENT)
 public final class TensoraScarfAmbientCatalog {
     private static ClientSoundManager.AmbientCatalog catalog;

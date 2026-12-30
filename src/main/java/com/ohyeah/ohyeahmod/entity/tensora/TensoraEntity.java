@@ -74,7 +74,7 @@ import java.util.List;
  * 独立天素罗物种实体。
  *
  * <p>生命周期：栾栾（活卵）→ 欧耶蛋（幼体）→ 天素罗（可驯服、可繁殖）；肥肥天素罗大王为野生首领，
- * 其中的具名个体「战斗脸」是野生 Boss 变体。不依赖旧天素罗实体与旧模型代码。</p>
+ * 其中的具名个体「战斗脸」是野生 Boss 变体。</p>
  */
 public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRideableJumping {
     public static final EntityDataAccessor<Integer> FORM =
@@ -479,6 +479,10 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
 
     public int getDashRecharge() {
         return this.getEntityData().get(DASH_RECHARGE);
+    }
+
+    public int getDashTicks() {
+        return this.getEntityData().get(DASH_TICKS);
     }
 
     private void setRollAngle(float angle) {

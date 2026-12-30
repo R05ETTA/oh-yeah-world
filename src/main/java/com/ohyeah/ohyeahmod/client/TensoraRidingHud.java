@@ -9,7 +9,10 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import org.joml.Quaternionf;
 
 /**
  * 骑乘天素罗时的 HUD：在经验条上方用 6 个栾栾贴图显示 18 发弹匣与逐渐恢复进度。
@@ -104,6 +107,41 @@ public final class TensoraRidingHud {
         if (dashWidth > 0) {
             graphics.fill(x0, dashY, x0 + dashWidth, dashY + dashHeight, 0xFF6FD3FF);
         }
+
+        renderDashSpeedLines(graphics, tensora.getDashTicks());
         RenderSystem.disableBlend();
+    }
+
+    /** dash 期间在屏幕四周绘制径向速度线；随剩余 tick 渐隐、约每 45ms 抖动一次。 */
+    private static void renderDashSpeedLines(GuiGraphics graphics, int dashTicks) {
+        if (dashTicks <= 0) {
+            return;
+        }
+        int width = graphics.guiWidth();
+        int height = graphics.guiHeight();
+        float progress = Mth.clamp(dashTicks / (float) TensoraProfile.DASH_DURATION_TICKS, 0.0F, 1.0F);
+        int alpha = (int) (255.0F * (0.12F + 0.38F * progress));
+        int color = (alpha << 24) | 0xC8ECFF;
+        double centerX = width * 0.5D;
+        double centerY = height * 0.5D;
+        double radius = Math.hypot(width, height) * 0.5D;
+        RandomSource random = RandomSource.create(0x7E3A1L + System.currentTimeMillis() / 45L);
+        for (int i = 0; i < 22; i++) {
+            double angle = random.nextDouble() * Math.PI * 2.0D;
+            float inner = (float) (radius * (0.62D + random.nextDouble() * 0.16D));
+            float length = (float) (radius * (0.16D + random.nextDouble() * 0.22D));
+            float halfThickness = 0.8F + random.nextFloat() * 1.0F;
+            graphics.pose().pushPose();
+            graphics.pose().translate((float) centerX, (float) centerY, 0.0F);
+            graphics.pose().mulPose(new Quaternionf().rotateZ((float) angle));
+            graphics.fill(
+                    Math.round(inner),
+                    Math.round(-halfThickness),
+                    Math.round(inner + length),
+                    Math.round(halfThickness),
+                    color
+            );
+            graphics.pose().popPose();
+        }
     }
 }
