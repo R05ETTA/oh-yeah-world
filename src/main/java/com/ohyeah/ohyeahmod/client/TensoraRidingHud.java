@@ -99,13 +99,19 @@ public final class TensoraRidingHud {
         float rechargeFraction = charges < maxCharges
                 ? recharge / (float) TensoraProfile.DASH_RECHARGE_TICKS
                 : 0.0F;
-        float dashFill = Math.max(0.0F, Math.min(1.0F, (charges + rechargeFraction) / maxCharges));
         int dashY = y0 + ICON_SIZE + 2;
         int dashHeight = 4;
-        graphics.fill(x0 - 1, dashY - 1, x0 + totalWidth + 1, dashY + dashHeight + 1, 0xB0000000);
-        int dashWidth = Math.round(totalWidth * dashFill);
-        if (dashWidth > 0) {
-            graphics.fill(x0, dashY, x0 + dashWidth, dashY + dashHeight, 0xFF6FD3FF);
+        int gap = 2;
+        int segWidth = Math.max(4, (totalWidth - gap * (maxCharges - 1)) / maxCharges);
+        for (int i = 0; i < maxCharges; i++) {
+            int segX = x0 + i * (segWidth + gap);
+            graphics.fill(segX - 1, dashY - 1, segX + segWidth + 1, dashY + dashHeight + 1, 0xB0000000);
+            float segFill = charges - i + (i == charges ? rechargeFraction : 0.0F);
+            segFill = Math.max(0.0F, Math.min(1.0F, segFill));
+            if (segFill > 0.0F) {
+                int fillWidth = Math.max(1, Math.round(segWidth * segFill));
+                graphics.fill(segX, dashY, segX + fillWidth, dashY + dashHeight, 0xFF6FD3FF);
+            }
         }
 
         renderDashSpeedLines(graphics, tensora.getDashTicks());

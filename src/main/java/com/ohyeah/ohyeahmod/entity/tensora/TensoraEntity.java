@@ -164,6 +164,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
     private int dashCharges = TensoraProfile.DASH_MAX_CHARGES;
     private int dashRechargeTimer;
     private int dashCooldown;
+    private boolean dashClientActive;
     private int carryScanCooldown;
     private int luanluanAmmo = TensoraProfile.LUANLUAN_MAGAZINE_SIZE;
     private int luanluanAmmoRegenTimer;
@@ -1255,8 +1256,14 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
             return;
         }
         if (this.getEntityData().get(DASH_TICKS) <= 0) {
+            if (this.dashClientActive) {
+                // 服务端结束 dash（命中/超时）后客户端立即停位，避免惯性滑行
+                this.dashClientActive = false;
+                this.setDeltaMovement(Vec3.ZERO);
+            }
             return;
         }
+        this.dashClientActive = true;
         double dirX = this.getEntityData().get(DASH_DIR_X);
         double dirZ = this.getEntityData().get(DASH_DIR_Z);
         int targetId = this.getEntityData().get(DASH_TARGET_ID);
@@ -1347,7 +1354,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         int remaining = Math.max(0, this.level().isClientSide
                 ? this.getEntityData().get(DASH_TICKS)
                 : this.dashTicks);
-        // 权重随剩余 tick 从 100% 衰减到 25%，合计位移由 DASH_SPEED 调成约 5 格
+        // 权重随剩余 tick 从 100% 衰减到 25%，合计位移由 DASH_SPEED 调成约 10 格
         double factor = 0.25D + 0.75D * remaining / (double) TensoraProfile.DASH_DURATION_TICKS;
         double speed = TensoraProfile.DASH_SPEED * factor;
         double vertical = this.onGround()

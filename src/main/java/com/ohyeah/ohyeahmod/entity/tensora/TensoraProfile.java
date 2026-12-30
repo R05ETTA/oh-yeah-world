@@ -79,8 +79,8 @@ public final class TensoraProfile {
     public static final int RAM_COOLDOWN_TICKS = 80;
     public static final int RAM_DURATION_TICKS = 12;
     /** 骑乘 dash（与冲撞独立）：时长、初速、充能上限/恢复时间、触发冷却。 */
-    public static final int DASH_DURATION_TICKS = 6;
-    public static final double DASH_SPEED = 1.2D;
+    public static final int DASH_DURATION_TICKS = 8;
+    public static final double DASH_SPEED = 1.845D;
     public static final int DASH_MAX_CHARGES = 3;
     public static final int DASH_RECHARGE_TICKS = 30;
     public static final int DASH_TRIGGER_COOLDOWN_TICKS = 12;
