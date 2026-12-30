@@ -47,3 +47,4 @@ repo/
 /.gemini/
 /.unipi/
 /外部资源/
+/client-run*.log

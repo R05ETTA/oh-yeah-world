@@ -528,8 +528,11 @@ public final class TensoraLifecycleGameTests {
                 TensoraEntity.class,
                 area,
                 entity -> entity.getForm() == TensoraForm.LUANLUAN
-        ).stream().findFirst().orElse(null);
+        ).stream()
+                .min(java.util.Comparator.comparingDouble(entity -> entity.distanceToSqr(player)))
+                .orElse(null);
         helper.assertTrue(released != null, "released luanluan exists in level");
+        helper.assertTrue(released.distanceToSqr(player) < 16.0D, "released luanluan spawned near player");
         helper.assertValueEqual(released.getHatchTimerTicks(), 1234, "released luanluan keeps hatch timer");
         helper.succeed();
     }

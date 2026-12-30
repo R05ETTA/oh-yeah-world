@@ -146,12 +146,16 @@ public final class TensoraEntityRenderer extends MobRenderer<TensoraEntity, Tens
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
     }
 
+    /**
+     * 渲染缩放按各形态碰撞箱高度反推（模型自然高度：成年/大王 1.351 格、欧耶蛋 1.012 格、活卵外壳 1.325 格），
+     * 使模型头顶与碰撞箱顶部对齐。
+     */
     private static float scaleOf(TensoraForm form) {
         return switch (form) {
-            case KING -> 1.2825F;
-            case EGG -> 1.06875F;
-            case LUANLUAN -> 0.37F;
-            case TENSORA -> 0.855F;
+            case KING -> 1.628F;
+            case EGG -> 0.692F;
+            case LUANLUAN -> 0.3774F;
+            case TENSORA -> 1.185F;
         };
     }
 

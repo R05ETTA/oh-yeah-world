@@ -42,6 +42,7 @@ public abstract class ModLangProvider extends LanguageProvider {
             add("message.ohyeah.model_credits", "Model credits: Tensora Models v1.0.1 by Infnunu, licensed under CC BY-NC-SA 4.0 (adapted for this mod).");
             add("key.categories.ohyeah", "Oh Yeah! World");
             add("key.ohyeah.tensora_ability", "Tensora Riding Ability");
+            add("key.ohyeah.tensora_ram", "Tensora Ram");
 
             add("subtitles.ohyeah.tensora.ambient_oh_yeah", "Tensora coos happily");
             add("subtitles.ohyeah.tensora.hurt_ow_ow", "Tensora yelps in pain");
@@ -107,6 +108,7 @@ public abstract class ModLangProvider extends LanguageProvider {
             add("message.ohyeah.model_credits", "模型出处：天素罗模型库 Tensora Models v1.0.1 · Infnunu · CC BY-NC-SA 4.0（已适配修改）");
             add("key.categories.ohyeah", "欧耶世界");
             add("key.ohyeah.tensora_ability", "天素罗骑乘技能");
+            add("key.ohyeah.tensora_ram", "天素罗冲撞");
 
             add("subtitles.ohyeah.tensora.ambient_oh_yeah", "天素罗开心地轻叫");
             add("subtitles.ohyeah.tensora.hurt_ow_ow", "天素罗痛得直叫");

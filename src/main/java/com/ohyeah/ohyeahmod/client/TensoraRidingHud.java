@@ -1,0 +1,109 @@
+package com.ohyeah.ohyeahmod.client;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.ohyeah.ohyeahmod.OhYeah;
+import com.ohyeah.ohyeahmod.entity.tensora.TensoraEntity;
+import com.ohyeah.ohyeahmod.entity.tensora.TensoraForm;
+import com.ohyeah.ohyeahmod.entity.tensora.TensoraProfile;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+
+/**
+ * 骑乘天素罗时的 HUD：在经验条上方用 6 个栾栾贴图显示 18 发弹匣与逐渐恢复进度。
+ * 每 3 发对应 1 个图标，未满的图标按当前装填比例以透明度渐亮。
+ */
+public final class TensoraRidingHud {
+    private static final ResourceLocation LUANLUAN_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(OhYeah.MODID, "textures/item/tensora_luanluan.png");
+    private static final int ICON_COUNT = 6;
+    private static final int ICON_SIZE = 16;
+    private static final int TEXTURE_SIZE = 64;
+    /** 图标底透明度（空槽）与满格透明度。 */
+    private static final float EMPTY_ALPHA = 0.15F;
+    private static final float FULL_ALPHA = 1.0F;
+
+    private TensoraRidingHud() {
+    }
+
+    public static void registerLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(
+                ResourceLocation.fromNamespaceAndPath(OhYeah.MODID, "tensora_riding_ammo"),
+                TensoraRidingHud::render
+        );
+    }
+
+    private static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.options.hideGui) {
+            return;
+        }
+        if (!(minecraft.player.getVehicle() instanceof TensoraEntity tensora)
+                || tensora.getForm() != TensoraForm.TENSORA) {
+            return;
+        }
+        int ammo = tensora.getLuanluanAmmo();
+        int max = TensoraProfile.LUANLUAN_MAGAZINE_SIZE;
+        int perIcon = Math.max(1, max / ICON_COUNT);
+        float regenFraction = ammo < max
+                ? tensora.getLuanluanAmmoRegen() / (float) TensoraProfile.LUANLUAN_AMMO_REGEN_TICKS
+                : 0.0F;
+
+        int totalWidth = ICON_COUNT * ICON_SIZE;
+        int centerX = graphics.guiWidth() / 2;
+        // 放在跳跃条上方、玩家血量行左侧的空白区域，与血量行垂直居中；屏幕太窄时回到图标行居中
+        int x0 = centerX - 91 - 4 - totalWidth;
+        int y0;
+        if (x0 >= 2) {
+            y0 = graphics.guiHeight() - 43;
+        } else {
+            x0 = Math.max(2, (graphics.guiWidth() - totalWidth) / 2);
+            int statusTop = Math.max(minecraft.gui.leftHeight, minecraft.gui.rightHeight);
+            int topEdge = graphics.guiHeight() - statusTop + 10;
+            y0 = topEdge - ICON_SIZE - 2;
+        }
+
+        RenderSystem.enableBlend();
+        for (int i = 0; i < ICON_COUNT; i++) {
+            float fill = Math.max(0.0F, Math.min(perIcon, ammo - i * perIcon));
+            if (i == ammo / perIcon) {
+                fill = Math.min(perIcon, fill + regenFraction);
+            }
+            float alpha = EMPTY_ALPHA + (FULL_ALPHA - EMPTY_ALPHA) * (fill / perIcon);
+            graphics.setColor(1.0F, 1.0F, 1.0F, alpha);
+            graphics.blit(
+                    LUANLUAN_TEXTURE,
+                    x0 + i * ICON_SIZE,
+                    y0,
+                    ICON_SIZE,
+                    ICON_SIZE,
+                    0.0F,
+                    0.0F,
+                    TEXTURE_SIZE,
+                    TEXTURE_SIZE,
+                    TEXTURE_SIZE,
+                    TEXTURE_SIZE
+            );
+        }
+        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+
+        // dash 充能条：在栾栾弹药图标下方，3 格自动恢复，也可消耗弹药强制 dash
+        int maxCharges = Math.max(1, TensoraProfile.DASH_MAX_CHARGES);
+        int charges = tensora.getDashCharges();
+        int recharge = tensora.getDashRecharge();
+        float rechargeFraction = charges < maxCharges
+                ? recharge / (float) TensoraProfile.DASH_RECHARGE_TICKS
+                : 0.0F;
+        float dashFill = Math.max(0.0F, Math.min(1.0F, (charges + rechargeFraction) / maxCharges));
+        int dashY = y0 + ICON_SIZE + 2;
+        int dashHeight = 4;
+        graphics.fill(x0 - 1, dashY - 1, x0 + totalWidth + 1, dashY + dashHeight + 1, 0xB0000000);
+        int dashWidth = Math.round(totalWidth * dashFill);
+        if (dashWidth > 0) {
+            graphics.fill(x0, dashY, x0 + dashWidth, dashY + dashHeight, 0xFF6FD3FF);
+        }
+        RenderSystem.disableBlend();
+    }
+}

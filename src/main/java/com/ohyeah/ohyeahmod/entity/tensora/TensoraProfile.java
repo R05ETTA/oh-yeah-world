@@ -78,7 +78,26 @@ public final class TensoraProfile {
     // 战斗系统
     public static final int RAM_COOLDOWN_TICKS = 80;
     public static final int RAM_DURATION_TICKS = 12;
-    public static final int LUANLUAN_SHOT_COOLDOWN_TICKS = 60;
+    /** 骑乘 dash（与冲撞独立）：时长、初速、充能上限/恢复时间、触发冷却。 */
+    public static final int DASH_DURATION_TICKS = 8;
+    public static final double DASH_SPEED = 0.92D;
+    public static final int DASH_MAX_CHARGES = 3;
+    public static final int DASH_RECHARGE_TICKS = 30;
+    public static final int DASH_TRIGGER_COOLDOWN_TICKS = 12;
+    /** 冲撞每 tick 的水平推进速度（格/tick）。 */
+    public static final double RAM_SPEED = 0.95D;
+    /** 冲撞命中的额外包围盒余量。 */
+    public static final double RAM_HIT_MARGIN = 0.35D;
+    /** 栾栾喷射每轮连发数量、间隔与喷射间隔（弹匣恢复需时间）。 */
+    public static final int LUANLUAN_BURST_COUNT = 3;
+    public static final int LUANLUAN_BURST_INTERVAL_TICKS = 4;
+    public static final int LUANLUAN_BURST_COOLDOWN_TICKS = 25;
+    /** 弹匣容量 18 发，每 10 tick 自动恢复 1 发。 */
+    public static final int LUANLUAN_MAGAZINE_SIZE = 18;
+    public static final int LUANLUAN_AMMO_REGEN_TICKS = 10;
+    /** 锁定弹的轻度追踪转向强度与最长持续时间。 */
+    public static final double LUANLUAN_HOMING_TURN = 0.08D;
+    public static final int LUANLUAN_HOMING_TICKS = 100;
     public static final int OBJECT_THROW_COOLDOWN_TICKS = 60;
     public static final int BLOCK_THROW_COOLDOWN_TICKS = 100;
     public static final float LUANLUAN_SHOT_DAMAGE_TENSORA = 2.0F;

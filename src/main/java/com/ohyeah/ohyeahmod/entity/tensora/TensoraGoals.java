@@ -31,12 +31,16 @@ public final class TensoraGoals {
 
         @Override
         public boolean canUse() {
-            return this.tensora.getForm() == TensoraForm.TENSORA && super.canUse();
+            return this.tensora.getForm() == TensoraForm.TENSORA
+                    && !this.tensora.isRamming()
+                    && super.canUse();
         }
 
         @Override
         public boolean canContinueToUse() {
-            return this.tensora.getForm() == TensoraForm.TENSORA && super.canContinueToUse();
+            return this.tensora.getForm() == TensoraForm.TENSORA
+                    && !this.tensora.isRamming()
+                    && super.canContinueToUse();
         }
     }
 
@@ -52,6 +56,7 @@ public final class TensoraGoals {
         public boolean canUse() {
             TensoraForm form = this.tensora.getForm();
             boolean allowed = !this.tensora.isOrderedToSit()
+                    && !this.tensora.isRamming()
                     && (form == TensoraForm.EGG
                     || (form == TensoraForm.TENSORA && !this.tensora.isTame()));
             return allowed && super.canUse();
@@ -70,6 +75,7 @@ public final class TensoraGoals {
         public boolean canUse() {
             TensoraForm form = this.tensora.getForm();
             boolean allowed = !this.tensora.isOrderedToSit()
+                    && !this.tensora.isRamming()
                     && (form == TensoraForm.EGG
                     || (form == TensoraForm.TENSORA && !this.tensora.isTame()));
             return allowed && super.canUse();
@@ -86,7 +92,7 @@ public final class TensoraGoals {
 
         @Override
         public boolean canUse() {
-            return !this.tensora.isOrderedToSit() && super.canUse();
+            return !this.tensora.isOrderedToSit() && !this.tensora.isRamming() && super.canUse();
         }
     }
 
@@ -104,6 +110,7 @@ public final class TensoraGoals {
             TensoraForm form = this.tensora.getForm();
             return (form == TensoraForm.TENSORA || form == TensoraForm.KING)
                     && !this.tensora.isOrderedToSit()
+                    && !this.tensora.isRamming()
                     && super.canUse();
         }
 
@@ -112,6 +119,7 @@ public final class TensoraGoals {
             TensoraForm form = this.tensora.getForm();
             return (form == TensoraForm.TENSORA || form == TensoraForm.KING)
                     && !this.tensora.isOrderedToSit()
+                    && !this.tensora.isRamming()
                     && super.canContinueToUse();
         }
     }
@@ -169,6 +177,7 @@ public final class TensoraGoals {
         public boolean canUse() {
             TensoraForm form = this.tensora.getForm();
             if (form == TensoraForm.KING || this.tensora.isOrderedToSit() || this.tensora.isPassenger()
+                    || this.tensora.isRamming()
                     || this.tensora.getTarget() != null || this.tensora.level().isClientSide) {
                 return false;
             }
@@ -187,7 +196,7 @@ public final class TensoraGoals {
         @Override
         public boolean canContinueToUse() {
             if (this.leader == null || !this.leader.isAlive() || this.tensora.getTarget() != null
-                    || this.tensora.isOrderedToSit() || this.tensora.isPassenger()) {
+                    || this.tensora.isOrderedToSit() || this.tensora.isPassenger() || this.tensora.isRamming()) {
                 return false;
             }
             return this.tensora.distanceToSqr(this.leader) > 4.0D;

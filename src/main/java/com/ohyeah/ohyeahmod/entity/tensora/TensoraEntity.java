@@ -60,7 +60,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.nbt.Tag;
 import net.neoforged.neoforge.common.IShearable;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.ClipContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -100,6 +103,26 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
             SynchedEntityData.defineId(TensoraEntity.class, EntityDataSerializers.ITEM_STACK);
     public static final EntityDataAccessor<Float> ROLL_ANGLE =
             SynchedEntityData.defineId(TensoraEntity.class, EntityDataSerializers.FLOAT);
+    public static final EntityDataAccessor<Integer> LUANLUAN_AMMO =
+            SynchedEntityData.defineId(TensoraEntity.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> LUANLUAN_AMMO_REGEN =
+            SynchedEntityData.defineId(TensoraEntity.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> RAM_TICKS =
+            SynchedEntityData.defineId(TensoraEntity.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> RAM_TARGET_ID =
+            SynchedEntityData.defineId(TensoraEntity.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> DASH_CHARGES =
+            SynchedEntityData.defineId(TensoraEntity.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> DASH_RECHARGE =
+            SynchedEntityData.defineId(TensoraEntity.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> DASH_TICKS =
+            SynchedEntityData.defineId(TensoraEntity.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> DASH_TARGET_ID =
+            SynchedEntityData.defineId(TensoraEntity.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Float> DASH_DIR_X =
+            SynchedEntityData.defineId(TensoraEntity.class, EntityDataSerializers.FLOAT);
+    public static final EntityDataAccessor<Float> DASH_DIR_Z =
+            SynchedEntityData.defineId(TensoraEntity.class, EntityDataSerializers.FLOAT);
 
     private static final int KING_VARIANT_NORMAL = 0;
     private static final int KING_VARIANT_BATTLE_FACE = 1;
@@ -133,7 +156,23 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
     private int blockThrowCooldown;
     private int ramTicks;
     private boolean ramHitDone;
+    private int dashTicks;
+    private boolean dashHitDone;
+    private int dashTargetId = -1;
+    private double dashDirX;
+    private double dashDirZ;
+    private int dashCharges = TensoraProfile.DASH_MAX_CHARGES;
+    private int dashRechargeTimer;
+    private int dashCooldown;
     private int carryScanCooldown;
+    private int luanluanAmmo = TensoraProfile.LUANLUAN_MAGAZINE_SIZE;
+    private int luanluanAmmoRegenTimer;
+    private int shotBurstRemaining;
+    private int shotBurstTimer;
+    private int shotBurstTargetId = -1;
+    private float shotBurstDamage;
+    @Nullable
+    private Vec3 shotBurstAim;
 
     public TensoraEntity(EntityType<? extends TensoraEntity> entityType, Level level) {
         super(entityType, level);
@@ -195,6 +234,16 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         builder.define(ONE_SHOT_ANIMATION, "");
         builder.define(ONE_SHOT_START, -1000);
         builder.define(KING_VARIANT, KING_VARIANT_NORMAL);
+        builder.define(LUANLUAN_AMMO, TensoraProfile.LUANLUAN_MAGAZINE_SIZE);
+        builder.define(LUANLUAN_AMMO_REGEN, 0);
+        builder.define(RAM_TICKS, 0);
+        builder.define(RAM_TARGET_ID, -1);
+        builder.define(DASH_CHARGES, TensoraProfile.DASH_MAX_CHARGES);
+        builder.define(DASH_RECHARGE, 0);
+        builder.define(DASH_TICKS, 0);
+        builder.define(DASH_TARGET_ID, -1);
+        builder.define(DASH_DIR_X, 0.0F);
+        builder.define(DASH_DIR_Z, 0.0F);
     }
 
     public TensoraForm getForm() {
@@ -414,6 +463,22 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
 
     public float getRollAngle() {
         return this.getEntityData().get(ROLL_ANGLE);
+    }
+
+    public int getLuanluanAmmo() {
+        return this.getEntityData().get(LUANLUAN_AMMO);
+    }
+
+    public int getLuanluanAmmoRegen() {
+        return this.getEntityData().get(LUANLUAN_AMMO_REGEN);
+    }
+
+    public int getDashCharges() {
+        return this.getEntityData().get(DASH_CHARGES);
+    }
+
+    public int getDashRecharge() {
+        return this.getEntityData().get(DASH_RECHARGE);
     }
 
     private void setRollAngle(float angle) {
@@ -693,6 +758,8 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
                         this.enforceSingleCompanion(player, true);
                     }
                 } else if (player.startRiding(this)) {
+                    this.setOrderedToSit(false);
+                    this.setInSittingPose(false);
                     awardAdvancement(player, ModAdvancementIds.TENSORA_RIDE);
                 }
                 awardAdvancement(player, ModAdvancementIds.TENSORA_ROOT);
@@ -714,6 +781,31 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         this.getEntityData().set(CARRIED_ITEM, stack == null ? ItemStack.EMPTY : stack);
     }
 
+    /** 冲撞（AI/野生）：与 dash 完全独立，仅用 ramTicks/ramHitDone 与 getTarget 目标。 */
+    private void tickRam(ServerLevel level) {
+        if (this.ramTicks <= 0) {
+            return;
+        }
+        if (this.isOrderedToSit() || this.isVehicle()) {
+            this.ramTicks = 0;
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.2D));
+            return;
+        }
+        this.ramTicks--;
+        LivingEntity target = this.getTarget();
+        if (this.ramHitDone || target == null || !target.isAlive()) {
+            this.ramTicks = 0;
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.2D));
+            return;
+        }
+        this.steerRam(target);
+        if (this.ramTouches(target)) {
+            this.finishRam(level, target);
+        } else if (this.ramTicks <= 0) {
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.2D));
+        }
+    }
+
     private void tickAdultCombat(ServerLevel level) {
         if (this.shotCooldown > 0) this.shotCooldown--;
         if (this.ramCooldown > 0) this.ramCooldown--;
@@ -727,25 +819,8 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         if (this.isOrderedToSit()) {
             return;
         }
-        if (this.ramTicks > 0) {
-            this.ramTicks--;
-            if (!this.ramHitDone) {
-                LivingEntity target = this.getTarget();
-                if (target != null && target.isAlive() && this.distanceToSqr(target) <= 6.25D) {
-                    float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE)
-                            * TensoraProfile.RAM_DAMAGE_MULTIPLIER;
-                    if (target.hurt(this.damageSources().mobAttack(this), damage)) {
-                        target.knockback(0.85D, this.getX() - target.getX(), this.getZ() - target.getZ());
-                        level.broadcastEntityEvent(this, TensoraProfile.EVENT_ATTACK_SINGLE_SHOT);
-                        if (this.getControllingPassenger() instanceof ServerPlayer rider) {
-                            ModAdvancementTracker.award(rider, ModAdvancementIds.TENSORA_RAM_HIT);
-                        }
-                    }
-                    this.ramHitDone = true;
-                    this.ramTicks = 0;
-                    this.setDeltaMovement(this.getDeltaMovement().scale(0.2D));
-                }
-            }
+        if (this.isVehicle()) {
+            // 被玩家骑乘时由玩家技能控制（R/V），不自动发动 AI 攻击或冲撞
             return;
         }
         if (!this.hasCarriedObject() && this.carryScanCooldown <= 0) {
@@ -768,7 +843,11 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
             this.objectThrowCooldown = TensoraProfile.OBJECT_THROW_COOLDOWN_TICKS;
             return;
         }
-        if (this.shotCooldown <= 0 && distanceSq >= 16.0D && distanceSq <= 256.0D) {
+        if (this.shotCooldown <= 0
+                && this.shotBurstRemaining <= 0
+                && this.luanluanAmmo > 0
+                && distanceSq >= 16.0D
+                && distanceSq <= 256.0D) {
             if (!this.hasCarriedObject()
                     && this.blockThrowCooldown <= 0
                     && this.tryGrabAndThrowBlock(level, target)) {
@@ -776,7 +855,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
                 return;
             }
             this.fireLuanluanShot(level, target);
-            this.shotCooldown = TensoraProfile.LUANLUAN_SHOT_COOLDOWN_TICKS;
+            this.shotCooldown = TensoraProfile.LUANLUAN_BURST_COOLDOWN_TICKS;
             return;
         }
         if (this.ramCooldown <= 0
@@ -812,10 +891,172 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         if (form != TensoraForm.TENSORA && form != TensoraForm.KING) {
             return;
         }
+        if (this.luanluanAmmo <= 0 || this.shotBurstRemaining > 0) {
+            return;
+        }
         float damage = form == TensoraForm.KING
                 ? TensoraProfile.LUANLUAN_SHOT_DAMAGE_KING
                 : TensoraProfile.LUANLUAN_SHOT_DAMAGE_TENSORA;
-        this.spawnProjectile(level, target, new ItemStack(ModItems.TENSORA_LUANLUAN.get()), damage);
+        this.shotBurstTargetId = target.getId();
+        this.shotBurstAim = null;
+        this.startLuanluanBurst(level, damage);
+    }
+
+    /** 骑乘无锁定目标时以准星落点为瞄准点高抛连发。 */
+    private void fireLuanluanBurstAlong(ServerLevel level, Vec3 aim, float damage) {
+        if (this.luanluanAmmo <= 0 || this.shotBurstRemaining > 0) {
+            return;
+        }
+        this.shotBurstTargetId = -1;
+        this.shotBurstAim = aim;
+        this.startLuanluanBurst(level, damage);
+    }
+
+    private void startLuanluanBurst(ServerLevel level, float damage) {
+        this.shotBurstRemaining = Math.min(TensoraProfile.LUANLUAN_BURST_COUNT, this.luanluanAmmo);
+        this.shotBurstTimer = 0;
+        this.shotBurstDamage = damage;
+        this.tickLuanluanBurst(level);
+    }
+
+    private void tickLuanluanBurst(ServerLevel level) {
+        if (this.shotBurstRemaining <= 0) {
+            return;
+        }
+        if (this.shotBurstTimer > 0) {
+            this.shotBurstTimer--;
+            if (this.shotBurstTimer > 0) {
+                return;
+            }
+        }
+        boolean fired = false;
+        if (this.luanluanAmmo > 0) {
+            if (this.shotBurstAim != null) {
+                fired = this.spawnLuanluanLob(level, this.shotBurstAim, null, this.shotBurstDamage);
+            } else {
+                Entity target = level.getEntity(this.shotBurstTargetId);
+                if (target instanceof LivingEntity living && living.isAlive()) {
+                    fired = this.spawnLuanluanLob(
+                            level,
+                            living.getBoundingBox().getCenter(),
+                            living,
+                            this.shotBurstDamage
+                    );
+                }
+            }
+        }
+        if (fired) {
+            this.luanluanAmmo--;
+            this.luanluanAmmoRegenTimer = 0;
+            this.syncAmmo();
+        }
+        this.shotBurstRemaining--;
+        this.shotBurstTimer = TensoraProfile.LUANLUAN_BURST_INTERVAL_TICKS;
+        if (!fired || this.shotBurstRemaining <= 0 || this.luanluanAmmo <= 0) {
+            this.shotBurstRemaining = 0;
+            this.shotBurstTargetId = -1;
+            this.shotBurstAim = null;
+        }
+    }
+
+    /** 弹匣恢复：未满时每 {@link TensoraProfile#LUANLUAN_AMMO_REGEN_TICKS} tick 恢复 1 发。 */
+    private void tickLuanluanAmmo() {
+        if (this.luanluanAmmo < TensoraProfile.LUANLUAN_MAGAZINE_SIZE) {
+            if (++this.luanluanAmmoRegenTimer >= TensoraProfile.LUANLUAN_AMMO_REGEN_TICKS) {
+                this.luanluanAmmoRegenTimer = 0;
+                this.luanluanAmmo++;
+            }
+        } else if (this.luanluanAmmoRegenTimer != 0) {
+            this.luanluanAmmoRegenTimer = 0;
+        }
+        this.syncAmmo();
+    }
+
+    private void syncAmmo() {
+        if (this.getEntityData().get(LUANLUAN_AMMO) != this.luanluanAmmo) {
+            this.getEntityData().set(LUANLUAN_AMMO, this.luanluanAmmo);
+        }
+        if (this.getEntityData().get(LUANLUAN_AMMO_REGEN) != this.luanluanAmmoRegenTimer) {
+            this.getEntityData().set(LUANLUAN_AMMO_REGEN, this.luanluanAmmoRegenTimer);
+        }
+    }
+
+    /** dash 充能自动恢复：上限 3 格，每 30 tick 恢复 1 格。 */
+    private void tickDashCharges() {
+        if (this.dashCooldown > 0) {
+            this.dashCooldown--;
+        }
+        if (this.dashCharges < TensoraProfile.DASH_MAX_CHARGES) {
+            if (++this.dashRechargeTimer >= TensoraProfile.DASH_RECHARGE_TICKS) {
+                this.dashRechargeTimer = 0;
+                this.dashCharges++;
+            }
+        } else if (this.dashRechargeTimer != 0) {
+            this.dashRechargeTimer = 0;
+        }
+        this.syncDash();
+    }
+
+    private void syncDash() {
+        if (this.getEntityData().get(DASH_CHARGES) != this.dashCharges) {
+            this.getEntityData().set(DASH_CHARGES, this.dashCharges);
+        }
+        if (this.getEntityData().get(DASH_RECHARGE) != this.dashRechargeTimer) {
+            this.getEntityData().set(DASH_RECHARGE, this.dashRechargeTimer);
+        }
+    }
+
+    /** 从身体下方以高抛弧线砸向瞄准点（可锁定目标做轻度追踪修正）。 */
+    private boolean spawnLuanluanLob(
+            ServerLevel level,
+            Vec3 aim,
+            @Nullable LivingEntity lockTarget,
+            float damage
+    ) {
+        Vec3 start = this.lowShotOrigin(aim.x, aim.z);
+        double dx = aim.x - start.x;
+        double dy = aim.y - start.y;
+        double dz = aim.z - start.z;
+        double horizontal = Math.hypot(dx, dz);
+        double gravity = 0.03D;
+        // 上抛初速本身有上限（0.62 → 最高约 6.4 格）；水平速度按飞行时间反推，落点始终为瞄准点
+        double vy = Math.min(0.62D, 0.34D + horizontal * 0.022D);
+        double discriminant = vy * vy + 2.0D * gravity * dy;
+        if (!(discriminant > 0.0D)) {
+            // 目标低于当前初速能达到的范围时提高上抛初速，避免 sqrt(负数) 产生 NaN
+            vy = Math.sqrt(Math.max(0.01D, -2.0D * gravity * dy + 0.04D)) + 0.05D;
+            discriminant = vy * vy + 2.0D * gravity * dy;
+        }
+        double flightTicks = (vy + Math.sqrt(Math.max(0.0D, discriminant))) / gravity;
+        if (!Double.isFinite(flightTicks) || flightTicks < 8.0D) {
+            flightTicks = 8.0D;
+        }
+        double vx = dx / flightTicks;
+        double vz = dz / flightTicks;
+        double speed = Math.sqrt(vx * vx + vy * vy + vz * vz);
+        if (!Double.isFinite(speed) || speed < 1.0E-4D) {
+            return false;
+        }
+        TensoraProjectileEntity projectile = new TensoraProjectileEntity(level, this);
+        projectile.setPos(start.x, start.y, start.z);
+        projectile.setItem(new ItemStack(ModItems.TENSORA_LUANLUAN.get()));
+        projectile.setDamage(damage);
+        projectile.lockTarget(lockTarget);
+        projectile.shoot(vx, vy, vz, (float) speed, 0.0F);
+        level.addFreshEntity(projectile);
+        this.playOneShot("swipe");
+        level.broadcastEntityEvent(this, TensoraProfile.EVENT_ATTACK_RAPID_BURST_SHOTS);
+        return true;
+    }
+
+    /** 发射点位于身体下方（贴地下腹），向瞄准方向前移一小段以免擦到自身。 */
+    private Vec3 lowShotOrigin(double towardX, double towardZ) {
+        Vec3 origin = new Vec3(this.getX(), this.getY() + 0.12D, this.getZ());
+        Vec3 horizontal = new Vec3(towardX - this.getX(), 0.0D, towardZ - this.getZ());
+        if (horizontal.lengthSqr() > 1.0E-4D) {
+            origin = origin.add(horizontal.normalize().scale(0.45D));
+        }
+        return origin;
     }
 
     private void throwCarriedObject(ServerLevel level, LivingEntity target) {
@@ -894,12 +1135,271 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
             return;
         }
         delta = delta.normalize();
+        this.setTarget(target);
         this.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        this.getNavigation().stop();
         double vertical = this.onGround() ? 0.18D : Math.max(this.getDeltaMovement().y, -0.05D);
-        this.setDeltaMovement(delta.x * 0.95D, vertical, delta.z * 0.95D);
+        this.setDeltaMovement(delta.x * TensoraProfile.RAM_SPEED, vertical, delta.z * TensoraProfile.RAM_SPEED);
         this.ramTicks = TensoraProfile.RAM_DURATION_TICKS;
         this.ramHitDone = false;
+        this.getEntityData().set(RAM_TICKS, this.ramTicks);
+        this.getEntityData().set(RAM_TARGET_ID, target.getId());
         this.playOneShot("ram");
+    }
+
+    public boolean isRamming() {
+        return this.ramTicks > 0;
+    }
+
+    /** 服务端同步冲撞状态（AI/野生冲撞使用，与骑乘 dash 无关）。 */
+    private void syncRamState() {
+        int ticks = this.ramTicks;
+        int targetId = ticks > 0 && this.getTarget() != null ? this.getTarget().getId() : -1;
+        if (this.getEntityData().get(RAM_TICKS) != ticks) {
+            this.getEntityData().set(RAM_TICKS, ticks);
+        }
+        if (this.getEntityData().get(RAM_TARGET_ID) != targetId) {
+            this.getEntityData().set(RAM_TARGET_ID, targetId);
+        }
+    }
+
+    /** 冲撞持续期间每 tick 将速度对准目标方向，避免被 AI 移动覆盖。 */
+    private void steerRam(LivingEntity target) {
+        Vec3 delta = new Vec3(target.getX() - this.getX(), 0.0D, target.getZ() - this.getZ());
+        if (delta.lengthSqr() > 1.0E-4D) {
+            delta = delta.normalize();
+            double vertical = this.onGround()
+                    ? Math.max(this.getDeltaMovement().y, 0.08D)
+                    : this.getDeltaMovement().y;
+            this.setDeltaMovement(delta.x * TensoraProfile.RAM_SPEED, vertical, delta.z * TensoraProfile.RAM_SPEED);
+        }
+        this.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        this.getNavigation().stop();
+    }
+
+    /** 用碰撞箱扫掠判定命中，避免高速冲撞穿过目标。 */
+    private boolean ramTouches(LivingEntity target) {
+        return this.getBoundingBox()
+                .expandTowards(this.getDeltaMovement())
+                .inflate(TensoraProfile.RAM_HIT_MARGIN)
+                .intersects(target.getBoundingBox().inflate(0.25D));
+    }
+
+    private void finishRam(ServerLevel level, LivingEntity target) {
+        this.applyRamDamage(level, target);
+        this.ramHitDone = true;
+        this.ramTicks = 0;
+        this.setDeltaMovement(this.getDeltaMovement().scale(0.2D));
+    }
+
+    private void applyRamDamage(ServerLevel level, LivingEntity target) {
+        float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                * TensoraProfile.RAM_DAMAGE_MULTIPLIER;
+        target.invulnerableTime = 0;
+        if (target.hurt(this.damageSources().mobAttack(this), damage)) {
+            target.knockback(0.85D, this.getX() - target.getX(), this.getZ() - target.getZ());
+            level.broadcastEntityEvent(this, TensoraProfile.EVENT_ATTACK_SINGLE_SHOT);
+            if (this.getControllingPassenger() instanceof ServerPlayer rider) {
+                ModAdvancementTracker.award(rider, ModAdvancementIds.TENSORA_RAM_HIT);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 骑乘 dash：独立于 ram 的充能 / 状态 / 同步 / 命中系统
+    // ------------------------------------------------------------------
+
+    /** 服务端 dash 推进：每 tick 必定递减（不依赖坐姿/骑乘/目标状态）。 */
+    private void tickDash(ServerLevel level) {
+        if (this.dashTicks <= 0) {
+            return;
+        }
+        if (this.isOrderedToSit()) {
+            this.endDash();
+            return;
+        }
+        this.dashTicks--;
+        LivingEntity target = this.resolveDashTarget(level);
+        if (target != null) {
+            Vec3 to = new Vec3(target.getX() - this.getX(), 0.0D, target.getZ() - this.getZ());
+            if (to.lengthSqr() > 1.0E-4D) {
+                to = to.normalize();
+                this.dashDirX = to.x;
+                this.dashDirZ = to.z;
+            }
+        }
+        if (this.dashDirX != 0.0D || this.dashDirZ != 0.0D) {
+            this.steerDash(this.dashDirX, this.dashDirZ);
+        }
+        if (!this.dashHitDone) {
+            LivingEntity victim = this.findDashVictim();
+            if (victim != null) {
+                this.applyRamDamage(level, victim);
+                this.dashHitDone = true;
+                this.endDash();
+                return;
+            }
+        }
+        if (this.dashTicks <= 0) {
+            this.endDash();
+        }
+    }
+
+    /** 骑乘客户端：按独立同步的 dash 状态本地驱动位移（骑乘实体由客户端主导移动）。 */
+    private void tickClientDash() {
+        if (!this.isControlledByLocalInstance()) {
+            return;
+        }
+        if (this.getEntityData().get(DASH_TICKS) <= 0) {
+            return;
+        }
+        double dirX = this.getEntityData().get(DASH_DIR_X);
+        double dirZ = this.getEntityData().get(DASH_DIR_Z);
+        int targetId = this.getEntityData().get(DASH_TARGET_ID);
+        if (targetId >= 0) {
+            Entity entity = this.level().getEntity(targetId);
+            if (entity instanceof LivingEntity living && living.isAlive()) {
+                Vec3 to = new Vec3(living.getX() - this.getX(), 0.0D, living.getZ() - this.getZ());
+                if (to.lengthSqr() > 1.0E-4D) {
+                    to = to.normalize();
+                    dirX = to.x;
+                    dirZ = to.z;
+                }
+            }
+        }
+        if (dirX * dirX + dirZ * dirZ > 1.0E-4D) {
+            this.steerDash(dirX, dirZ);
+        }
+    }
+
+    /** 骑乘 dash 键 / 近距技能：消耗 1 格 dash 充能；无充能时消耗 1 发栾栾弹药强行 dash 并补满充能。 */
+    private boolean tryStartDash(ServerPlayer rider, @Nullable LivingEntity target) {
+        if (this.dashTicks > 0 || this.dashCooldown > 0 || this.missingFootBalls() > 0) {
+            return false;
+        }
+        boolean useCharge = this.dashCharges > 0;
+        if (!useCharge && this.luanluanAmmo <= 0) {
+            return false;
+        }
+        Vec3 flat = Vec3.ZERO;
+        int targetId = -1;
+        if (target != null && target.isAlive()) {
+            Vec3 to = new Vec3(target.getX() - this.getX(), 0.0D, target.getZ() - this.getZ());
+            if (to.lengthSqr() > 1.0E-4D) {
+                flat = to.normalize();
+                targetId = target.getId();
+                this.getLookControl().setLookAt(target, 30.0F, 30.0F);
+            }
+        }
+        if (flat.lengthSqr() < 1.0E-4D) {
+            Vec3 look = rider.getLookAngle();
+            Vec3 d = new Vec3(look.x, 0.0D, look.z);
+            if (d.lengthSqr() < 1.0E-4D) {
+                return false;
+            }
+            flat = d.normalize();
+            targetId = -1;
+        }
+        this.dashTicks = TensoraProfile.DASH_DURATION_TICKS;
+        this.dashHitDone = false;
+        this.dashTargetId = targetId;
+        this.dashDirX = flat.x;
+        this.dashDirZ = flat.z;
+        this.getNavigation().stop();
+        double vertical = this.onGround() ? 0.18D : Math.max(this.getDeltaMovement().y, -0.05D);
+        this.setDeltaMovement(flat.x * TensoraProfile.DASH_SPEED, vertical, flat.z * TensoraProfile.DASH_SPEED);
+        this.getEntityData().set(DASH_TICKS, this.dashTicks);
+        this.getEntityData().set(DASH_TARGET_ID, targetId);
+        this.getEntityData().set(DASH_DIR_X, (float) flat.x);
+        this.getEntityData().set(DASH_DIR_Z, (float) flat.z);
+        this.playOneShot("ram");
+        if (useCharge) {
+            this.dashCharges--;
+            this.dashRechargeTimer = 0;
+        } else {
+            // 消耗 1 发栾栾弹药强行 dash，并补满 dash 充能（本次消耗 1 格，剩余可多次 dash）
+            this.luanluanAmmo--;
+            this.luanluanAmmoRegenTimer = 0;
+            this.dashCharges = Math.max(0, TensoraProfile.DASH_MAX_CHARGES - 1);
+            this.dashRechargeTimer = 0;
+            this.syncAmmo();
+        }
+        this.dashCooldown = TensoraProfile.DASH_TRIGGER_COOLDOWN_TICKS;
+        this.syncDash();
+        return true;
+    }
+
+    private @Nullable LivingEntity resolveDashTarget(ServerLevel level) {
+        if (this.dashTargetId < 0) {
+            return null;
+        }
+        Entity entity = level.getEntity(this.dashTargetId);
+        return entity instanceof LivingEntity living && living.isAlive() ? living : null;
+    }
+
+    private void steerDash(double dirX, double dirZ) {
+        this.dashDirX = dirX;
+        this.dashDirZ = dirZ;
+        int remaining = Math.max(0, this.level().isClientSide
+                ? this.getEntityData().get(DASH_TICKS)
+                : this.dashTicks);
+        // 权重随剩余 tick 从 100% 衰减到 25%，合计位移由 DASH_SPEED 调成约 5 格
+        double factor = 0.25D + 0.75D * remaining / (double) TensoraProfile.DASH_DURATION_TICKS;
+        double speed = TensoraProfile.DASH_SPEED * factor;
+        double vertical = this.onGround()
+                ? Math.max(this.getDeltaMovement().y, 0.06D)
+                : this.getDeltaMovement().y;
+        this.setDeltaMovement(dirX * speed, vertical, dirZ * speed);
+        this.getNavigation().stop();
+    }
+
+    private void endDash() {
+        this.dashTicks = 0;
+        this.dashHitDone = true;
+        this.dashTargetId = -1;
+        this.setDeltaMovement(this.getDeltaMovement().scale(0.2D));
+        this.getEntityData().set(DASH_TICKS, 0);
+        this.getEntityData().set(DASH_TARGET_ID, -1);
+    }
+
+    private void syncDashState() {
+        int ticks = this.dashTicks;
+        int targetId = ticks > 0 ? this.dashTargetId : -1;
+        if (this.getEntityData().get(DASH_TICKS) != ticks) {
+            this.getEntityData().set(DASH_TICKS, ticks);
+        }
+        if (this.getEntityData().get(DASH_TARGET_ID) != targetId) {
+            this.getEntityData().set(DASH_TARGET_ID, targetId);
+        }
+    }
+
+    private @Nullable LivingEntity findDashVictim() {
+        AABB sweep = this.getBoundingBox()
+                .expandTowards(this.getDeltaMovement())
+                .inflate(TensoraProfile.RAM_HIT_MARGIN);
+        return this.level().getEntitiesOfClass(
+                        LivingEntity.class,
+                        sweep.inflate(1.0D),
+                        living -> this.isValidDashVictim(living)
+                                && sweep.intersects(living.getBoundingBox().inflate(0.25D))
+                ).stream()
+                .min(Comparator.comparingDouble(this::distanceToSqr))
+                .orElse(null);
+    }
+
+    /** dash 可撞击：非友方、非骑手/乘客的存活生物。 */
+    private boolean isValidDashVictim(LivingEntity living) {
+        if (living == this || !living.isAlive() || this.isAlliedTo(living)) {
+            return false;
+        }
+        if (living.getVehicle() == this || this.hasPassenger(living)) {
+            return false;
+        }
+        if (living instanceof Player player
+                && (this.isOwnedBy(player) || this.getControllingPassenger() == player)) {
+            return false;
+        }
+        return !(living instanceof TensoraEntity other) || other.getForm() == TensoraForm.KING;
     }
 
     private void dropCarriedItem() {
@@ -1135,6 +1635,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         super.aiStep();
         if (this.level().isClientSide) {
             TensoraClientFeedback.tickClient(this);
+            this.tickClientDash();
             return;
         }
         if (form == TensoraForm.LUANLUAN) {
@@ -1153,7 +1654,14 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         }
         this.tickNoticePlayer();
         if (this.level() instanceof ServerLevel combatLevel) {
+            this.tickLuanluanAmmo();
+            this.tickDashCharges();
+            this.tickLuanluanBurst(combatLevel);
+            this.tickRam(combatLevel);
+            this.tickDash(combatLevel);
+            this.syncDashState();
             this.tickAdultCombat(combatLevel);
+            this.syncRamState();
         }
         if (form == TensoraForm.KING) {
             this.tickKingAggroSound();
@@ -1277,6 +1785,24 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
     @Override
     protected void tickRidden(Player rider, Vec3 input) {
         super.tickRidden(rider, input);
+        if (this.getEntityData().get(DASH_TICKS) > 0) {
+            int targetId = this.getEntityData().get(DASH_TARGET_ID);
+            if (targetId >= 0) {
+                Entity locked = this.level().getEntity(targetId);
+                if (locked instanceof LivingEntity target && target.isAlive()) {
+                    double dx = target.getX() - this.getX();
+                    double dz = target.getZ() - this.getZ();
+                    if (dx * dx + dz * dz > 1.0E-4D) {
+                        float yaw = (float) (Mth.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
+                        this.setRot(yaw, 0.0F);
+                        this.yRotO = this.getYRot();
+                        this.yHeadRot = this.getYRot();
+                        this.yBodyRot = this.getYRot();
+                        return;
+                    }
+                }
+            }
+        }
         this.setRot(rider.getYRot(), rider.getXRot() * 0.5F);
         this.yRotO = this.getYRot();
         this.yHeadRot = this.getYRot();
@@ -1352,6 +1878,19 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         this.triggerRidingAbility(rider, null);
     }
 
+    /** 骑乘 dash 键：朝瞄准目标或准星方向发动 dash（充能/弹药消耗由 tryStartDash 处理）。 */
+    public void triggerRidingDash(ServerPlayer rider) {
+        if (!(this.level() instanceof ServerLevel)
+                || this.getForm() != TensoraForm.TENSORA
+                || !this.isTame()
+                || !this.isOwnedBy(rider)
+                || this.getControllingPassenger() != rider) {
+            return;
+        }
+        LivingEntity target = this.findRidingTarget(rider);
+        this.tryStartDash(rider, target != null && this.distanceToSqr(target) <= 400.0D ? target : null);
+    }
+
     public void triggerRidingAbility(ServerPlayer rider, @Nullable LivingEntity preferredTarget) {
         if (!(this.level() instanceof ServerLevel level)
                 || this.getForm() != TensoraForm.TENSORA
@@ -1365,46 +1904,57 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
                 : this.findRidingTarget(rider);
         if (target != null) {
             double distanceSq = this.distanceToSqr(target);
-            if (distanceSq <= 36.0D && this.missingFootBalls() == 0 && this.ramCooldown <= 0) {
-                this.getLookControl().setLookAt(target, 30.0F, 30.0F);
-                this.startRam(target);
-                this.ramCooldown = TensoraProfile.RAM_COOLDOWN_TICKS;
+            if (distanceSq <= 36.0D && this.tryStartDash(rider, target)) {
                 return;
             }
-            if (this.shotCooldown <= 0) {
+            if (this.shotCooldown <= 0 && this.shotBurstRemaining <= 0 && this.luanluanAmmo > 0) {
                 this.fireLuanluanShot(level, target);
-                this.shotCooldown = TensoraProfile.LUANLUAN_SHOT_COOLDOWN_TICKS;
+                this.shotCooldown = TensoraProfile.LUANLUAN_BURST_COOLDOWN_TICKS;
                 return;
             }
             return;
         }
-        if (this.shotCooldown <= 0) {
+        if (this.shotCooldown <= 0 && this.shotBurstRemaining <= 0 && this.luanluanAmmo > 0) {
             Vec3 look = rider.getLookAngle();
             if (look.lengthSqr() > 0.001D) {
-                this.spawnProjectileAlong(
-                        level,
-                        look.normalize(),
-                        new ItemStack(ModItems.TENSORA_LUANLUAN.get()),
-                        TensoraProfile.LUANLUAN_SHOT_DAMAGE_TENSORA
-                );
-                this.shotCooldown = TensoraProfile.LUANLUAN_SHOT_COOLDOWN_TICKS;
+                this.fireLuanluanBurstAlong(level, this.resolveRiderAim(level, rider, look), TensoraProfile.LUANLUAN_SHOT_DAMAGE_TENSORA);
+                this.shotCooldown = TensoraProfile.LUANLUAN_BURST_COOLDOWN_TICKS;
             }
         }
     }
 
+    /** 准星落点：射线命中方块/实体时取命中点，否则取射线 24 格处。 */
+    private Vec3 resolveRiderAim(ServerLevel level, ServerPlayer rider, Vec3 look) {
+        Vec3 from = rider.getEyePosition();
+        Vec3 to = from.add(look.scale(24.0D));
+        BlockHitResult hit = level.clip(new ClipContext(
+                from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, rider
+        ));
+        return hit.getType() == HitResult.Type.MISS ? to : hit.getLocation();
+    }
+
     private @Nullable LivingEntity findRidingTarget(ServerPlayer rider) {
+        Vec3 eye = rider.getEyePosition();
         Vec3 look = rider.getLookAngle();
-        return this.level().getEntitiesOfClass(
-                        Monster.class,
-                        this.getBoundingBox().inflate(12.0D),
-                        monster -> monster.isAlive() && rider.hasLineOfSight(monster)
-                ).stream()
-                .filter(monster -> {
-                    Vec3 to = monster.getEyePosition().subtract(rider.getEyePosition());
-                    return to.lengthSqr() > 0.001D && to.normalize().dot(look) > 0.2D;
-                })
-                .min(Comparator.comparingDouble(rider::distanceToSqr))
-                .orElse(null);
+        LivingEntity best = null;
+        double bestDot = 0.55D;
+        for (Monster monster : this.level().getEntitiesOfClass(
+                Monster.class,
+                rider.getBoundingBox().inflate(32.0D),
+                monster -> monster.isAlive() && rider.hasLineOfSight(monster)
+        )) {
+            Vec3 to = monster.getBoundingBox().getCenter().subtract(eye);
+            double distance = to.length();
+            if (distance < 0.5D || distance > 32.0D) {
+                continue;
+            }
+            double dot = to.scale(1.0D / distance).dot(look);
+            if (dot > bestDot) {
+                bestDot = dot;
+                best = monster;
+            }
+        }
+        return best;
     }
 
     @Override

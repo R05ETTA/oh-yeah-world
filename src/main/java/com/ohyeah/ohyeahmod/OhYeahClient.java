@@ -2,6 +2,7 @@ package com.ohyeah.ohyeahmod;
 
 import com.ohyeah.ohyeahmod.client.ClientEntityRenderers;
 import com.ohyeah.ohyeahmod.client.TensoraClientKeys;
+import com.ohyeah.ohyeahmod.client.TensoraRidingHud;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -23,6 +24,7 @@ public class OhYeahClient {
         modEventBus.addListener(ClientEntityRenderers::onRegisterLayerDefinitions);
         modEventBus.addListener(ClientEntityRenderers::onRegisterRenderers);
         modEventBus.addListener(TensoraClientKeys::registerKeyMappings);
+        modEventBus.addListener(TensoraRidingHud::registerLayers);
         NeoForge.EVENT_BUS.addListener(TensoraClientKeys::onClientTick);
     }
 
