@@ -3,30 +3,22 @@ package com.ohyeah.ohyeahmod.advancement;
 import com.ohyeah.ohyeahmod.OhYeah;
 import net.minecraft.resources.ResourceLocation;
 
-/** 当前版本进度 ID 的集中定义。 */
+/** 新天素罗进度 ID 定义。 */
 public final class ModAdvancementIds {
-    public static final String ROOT = "root";
-    public static final String MEET_SCARF_LUO = "meet_scarf_luo";
-    public static final String MEET_BATTLE_FACE = "meet_battle_face";
-    public static final String MEET_SUXIA = "meet_suxia";
-    public static final String FEED_GROW = "feed_grow";
-    public static final String TAME_SCARF_LUO = "tame_scarf_luo";
-    public static final String TAME_BATTLE_FACE = "tame_battle_face";
-    public static final String OWNER_COMBAT = "owner_combat";
-    public static final String SHEAR = "shear";
-    public static final String RESTORE_VOICE = "restore_voice";
-    public static final String BREED_TIANSULUO = "breed_tiansuluo";
-    public static final String HATCH_LUANLUAN = "hatch_luanluan";
-    public static final String BEDSIDE_PAIR = "bedside_pair";
-    public static final String COLLECT_SPECIES = "collect_species";
-    public static final String SIT_COMPANION = "sit_companion";
-    public static final String RIDE_SCARF_LUO = "ride_scarf_luo";
-    public static final String RIDER_ATTACK = "rider_attack";
-    public static final String SMOKE_LUANLUAN = "smoke_luanluan";
-    public static final String EAT_XIAMI_HUHU = "eat_xiami_huhu";
-    public static final String FULL_LUANLUAN_NEST = "full_luanluan_nest";
-    public static final String SUXIA_LUANLUAN_SHOT = "suxia_luanluan_shot";
-    public static final String ONE_PERCENT_WARMTH = "one_percent_warmth";
+    public static final String TENSORA_ROOT = "tensora_root";
+    public static final String TENSORA_FEED_GROW = "tensora_feed_grow";
+    public static final String TENSORA_TAME = "tensora_tame";
+    public static final String TENSORA_BREED = "tensora_breed";
+    public static final String TENSORA_LUANLUAN_STORAGE = "tensora_luanluan_storage";
+    public static final String TENSORA_SCARF_FORM = "tensora_scarf_form";
+    public static final String TENSORA_BEDSIDE_PAIR = "tensora_bedside_pair";
+    public static final String TENSORA_FOOT_BALL = "tensora_foot_ball";
+    public static final String TENSORA_DEFEAT_KING = "tensora_defeat_king";
+    public static final String TENSORA_SHEAR_CAT_EARS = "tensora_shear_cat_ears";
+    public static final String TENSORA_SCARF_DROP = "tensora_scarf_drop";
+    public static final String TENSORA_RIDE = "tensora_ride";
+    public static final String TENSORA_RAM_HIT = "tensora_ram_hit";
+    public static final String TENSORA_LUANLUAN_HIT = "tensora_luanluan_hit";
 
     private ModAdvancementIds() {
     }

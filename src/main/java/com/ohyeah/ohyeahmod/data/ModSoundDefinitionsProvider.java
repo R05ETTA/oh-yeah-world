@@ -1,13 +1,12 @@
 package com.ohyeah.ohyeahmod.data;
 
 import com.ohyeah.ohyeahmod.OhYeah;
+import com.ohyeah.ohyeahmod.entity.tensora.TensoraScarfSounds;
 import com.ohyeah.ohyeahmod.registry.ModSoundEvents;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.common.data.SoundDefinition;
 import net.neoforged.neoforge.common.data.SoundDefinitionsProvider;
 
-import java.util.Locale;
 /**
  * 声音定义文件生成器 (sounds.json)
  */
@@ -18,52 +17,52 @@ public final class ModSoundDefinitionsProvider extends SoundDefinitionsProvider 
 
     @Override
     public void registerSounds() {
-        // --- Battle Face Tiansuluo ---
-        add(ModSoundEvents.TIANSULUO_AMBIENT, definition().subtitle("subtitles.ohyeah.tiansuluo.ambient").with(sound("ohyeah:entity/tiansuluo/ambient_01")));
-        add(ModSoundEvents.TIANSULUO_HURT, definition().subtitle("subtitles.ohyeah.tiansuluo.hurt").with(sound("ohyeah:entity/tiansuluo/hurt_01"), sound("ohyeah:entity/tiansuluo/hurt_02")));
-        add(ModSoundEvents.TIANSULUO_DEATH, definition().subtitle("subtitles.ohyeah.tiansuluo.death").with(sound("ohyeah:entity/tiansuluo/death_01")));
-        // Placeholder voice; replace luanluan_block_broken_01.ogg after the spoken line is recorded.
-        add(ModSoundEvents.TIANSULUO_LUANLUAN_BLOCK_BROKEN, definition().subtitle("subtitles.ohyeah.tiansuluo.luanluan_block_broken").with(sound("ohyeah:entity/tiansuluo/luanluan_block_broken_01")));
-        add(ModSoundEvents.TIANSULUO_EAT, definition().subtitle("subtitles.ohyeah.tiansuluo.eat").with(sound("ohyeah:entity/tiansuluo/eat_01")));
-        add(ModSoundEvents.TIANSULUO_EAT_FAVORITE, definition().subtitle("subtitles.ohyeah.tiansuluo.eat_favorite").with(sound("ohyeah:entity/tiansuluo/eat_favorite_01")));
-        add(ModSoundEvents.TIANSULUO_BREED_SUCCESS, definition().subtitle("subtitles.ohyeah.tiansuluo.breed_success").with(sound("ohyeah:entity/tiansuluo/breed_success_01")));
-        add(ModSoundEvents.TIANSULUO_ATTACK_SHOT, definition().subtitle("subtitles.ohyeah.tiansuluo.attack_shot").with(sound("ohyeah:entity/tiansuluo/attack_shot_01")));
-        add(ModSoundEvents.TIANSULUO_ATTACK_END, definition().subtitle("subtitles.ohyeah.tiansuluo.attack_end").with(sound("ohyeah:entity/tiansuluo/attack_end_01")));
-        add(ModSoundEvents.TIANSULUO_ATTACK_DECLARE, definition().subtitle("subtitles.ohyeah.tiansuluo.attack_declare").with(sound("ohyeah:entity/tiansuluo/attack_declare_01")));
-        add(ModSoundEvents.TIANSULUO_GROW_UP, definition().subtitle("subtitles.ohyeah.tiansuluo.grow_up").with(sound("ohyeah:entity/tiansuluo/breed_success_01")));
-        add(ModSoundEvents.TIANSULUO_SHEAR_REACT, definition().subtitle("subtitles.ohyeah.tiansuluo.shear_react").with(sound("ohyeah:entity/tiansuluo/shear_react_01")));
-        add(ModSoundEvents.TIANSULUO_NOTICE_PLAYER, definition().subtitle("subtitles.ohyeah.tiansuluo.notice_player").with(sound("ohyeah:entity/tiansuluo/notice_player_01")));
+        // --- Independent Tensora ---
+        add(ModSoundEvents.TENSORA_AMBIENT_OH_YEAH, definition().subtitle("subtitles.ohyeah.tensora.ambient_oh_yeah").with(sound("ohyeah:entity/tensora/ambient_oh_yeah")));
+        add(ModSoundEvents.TENSORA_HURT_OW_OW, definition().subtitle("subtitles.ohyeah.tensora.hurt_ow_ow").with(sound("ohyeah:entity/tensora/hurt_ow_ow")));
+        add(ModSoundEvents.TENSORA_HURT_BAD_HUMAN_KNOCK, definition().subtitle("subtitles.ohyeah.tensora.hurt_bad_human_knock").with(sound("ohyeah:entity/tensora/hurt_bad_human_knock")));
+        add(ModSoundEvents.TENSORA_DEATH_SLEEPY, definition().subtitle("subtitles.ohyeah.tensora.death_sleepy").with(sound("ohyeah:entity/tensora/death_sleepy")));
+        add(ModSoundEvents.TENSORA_EAT_EAT_EAT, definition().subtitle("subtitles.ohyeah.tensora.eat_eat_eat").with(sound("ohyeah:entity/tensora/eat_eat_eat")));
+        add(ModSoundEvents.TENSORA_EAT_HUNGRY_BABY, definition().subtitle("subtitles.ohyeah.tensora.eat_hungry_baby").with(sound("ohyeah:entity/tensora/eat_hungry_baby")));
+        add(ModSoundEvents.TENSORA_EAT_FAVORITE_CHIPS, definition().subtitle("subtitles.ohyeah.tensora.eat_favorite_chips").with(sound("ohyeah:entity/tensora/eat_favorite_chips")));
+        add(ModSoundEvents.TENSORA_BREED_FOOD_GROWS, definition().subtitle("subtitles.ohyeah.tensora.breed_food_grows").with(sound("ohyeah:entity/tensora/breed_food_grows")));
+        add(ModSoundEvents.TENSORA_GROW_UP_FOOD_GROWS, definition().subtitle("subtitles.ohyeah.tensora.grow_up_food_grows").with(sound("ohyeah:entity/tensora/breed_food_grows"))); // 复用
+        add(ModSoundEvents.TENSORA_ATTACK_DECLARE_CURSE, definition().subtitle("subtitles.ohyeah.tensora.attack_declare_curse").with(sound("ohyeah:entity/tensora/attack_declare_curse")));
+        add(ModSoundEvents.TENSORA_ATTACK_SINGLE_SHOT, definition().subtitle("subtitles.ohyeah.tensora.attack_single_shot").with(sound("ohyeah:entity/tensora/attack_single_shot")));
+        add(ModSoundEvents.TENSORA_ATTACK_END_GRUNT, definition().subtitle("subtitles.ohyeah.tensora.attack_end_grunt").with(sound("ohyeah:entity/tensora/attack_end_grunt")));
+        add(ModSoundEvents.TENSORA_NOTICE_WHO_ARE_YOU, definition().subtitle("subtitles.ohyeah.tensora.notice_who_are_you").with(sound("ohyeah:entity/tensora/notice_who_are_you")));
+        add(ModSoundEvents.TENSORA_NOTICE_LONELY, definition().subtitle("subtitles.ohyeah.tensora.notice_lonely").with(sound("ohyeah:entity/tensora/notice_lonely")));
+        add(ModSoundEvents.TENSORA_STARTLE_SORRY, definition().subtitle("subtitles.ohyeah.tensora.startle_sorry").with(sound("ohyeah:entity/tensora/startle_sorry")));
+        add(ModSoundEvents.TENSORA_HATCH_OH_YEAH, definition().subtitle("subtitles.ohyeah.tensora.hatch_oh_yeah").with(sound("ohyeah:entity/tensora/hatch_oh_yeah")));
+        add(ModSoundEvents.TENSORA_ATTACK_RAPID_BURST_SHOTS, definition().subtitle("subtitles.ohyeah.tensora.attack_rapid_burst_shots").with(sound("ohyeah:entity/tensora/attack_rapid_burst_shots")));
+        add(ModSoundEvents.TENSORA_STARTLE_CRY_SOB, definition().subtitle("subtitles.ohyeah.tensora.startle_cry_sob").with(sound("ohyeah:entity/tensora/startle_cry_sob")));
 
-        // --- Pink Scarf Tiansuluo ---
-        for (int index = 0; index < ModSoundEvents.TIANSULUO_PS_AMBIENT_VARIANTS.size(); index++) {
-            String suffix = String.format(Locale.ROOT, "%02d", index + 1);
+        // --- Independent Tensora: Scarf Luo voices ---
+        for (int index = 0; index < ModSoundEvents.TENSORA_SCARF_AMBIENT_VARIANTS.size(); index++) {
+            TensoraScarfSounds.AmbientVoice voice = TensoraScarfSounds.AMBIENT.get(index);
             add(
-                    ModSoundEvents.TIANSULUO_PS_AMBIENT_VARIANTS.get(index),
+                    ModSoundEvents.TENSORA_SCARF_AMBIENT_VARIANTS.get(index),
                     definition()
-                            .subtitle("subtitles.ohyeah.tiansuluo_ps.ambient")
-                            .with(sound("ohyeah:entity/tiansuluo_pink_scarf/ambient_" + suffix))
+                            .subtitle("subtitles.ohyeah.tensora.scarf_ambient")
+                            .with(sound("ohyeah:" + voice.soundPath()))
             );
         }
-        add(ModSoundEvents.TIANSULUO_PS_HURT, definition().subtitle("subtitles.ohyeah.tiansuluo_ps.hurt").with(
-                sound("ohyeah:entity/tiansuluo_pink_scarf/hurt_01"), sound("ohyeah:entity/tiansuluo_pink_scarf/hurt_02"), sound("ohyeah:entity/tiansuluo_pink_scarf/hurt_03"),
-                sound("ohyeah:entity/tiansuluo_pink_scarf/hurt_05"), sound("ohyeah:entity/tiansuluo_pink_scarf/hurt_08"), sound("ohyeah:entity/tiansuluo_pink_scarf/hurt_09"),
-                sound("ohyeah:entity/tiansuluo_pink_scarf/hurt_10"), sound("ohyeah:entity/tiansuluo_pink_scarf/hurt_11"), sound("ohyeah:entity/tiansuluo_pink_scarf/hurt_12")));
-        add(ModSoundEvents.TIANSULUO_PS_DEATH, definition().subtitle("subtitles.ohyeah.tiansuluo_ps.death").with(sound("ohyeah:entity/tiansuluo_pink_scarf/death_01")));
-        // Placeholder voice; replace luanluan_block_broken_01.ogg after the spoken line is recorded.
-        add(ModSoundEvents.TIANSULUO_PS_LUANLUAN_BLOCK_BROKEN, definition().subtitle("subtitles.ohyeah.tiansuluo_ps.luanluan_block_broken").with(sound("ohyeah:entity/tiansuluo_pink_scarf/luanluan_block_broken_01")));
-        add(ModSoundEvents.TIANSULUO_PS_EAT, definition().subtitle("subtitles.ohyeah.tiansuluo_ps.eat").with(sound("ohyeah:entity/tiansuluo_pink_scarf/eat_01")));
-        add(ModSoundEvents.TIANSULUO_PS_EAT_FAVORITE, definition().subtitle("subtitles.ohyeah.tiansuluo_ps.eat_favorite").with(sound("ohyeah:entity/tiansuluo/eat_favorite_01"))); // 复用
-        add(ModSoundEvents.TIANSULUO_PS_BREED_SUCCESS, definition().subtitle("subtitles.ohyeah.tiansuluo_ps.breed_success").with(sound("ohyeah:entity/tiansuluo_pink_scarf/breed_success_01")));
-        add(ModSoundEvents.TIANSULUO_PS_ATTACK_SHOT, definition().subtitle("subtitles.ohyeah.tiansuluo_ps.attack_shot").with(sound("ohyeah:entity/tiansuluo/attack_shot_01"))); // 复用
-        add(ModSoundEvents.TIANSULUO_PS_ATTACK_END, definition().subtitle("subtitles.ohyeah.tiansuluo_ps.attack_end").with(sound("ohyeah:entity/tiansuluo/attack_end_01"))); // 复用
-        add(ModSoundEvents.TIANSULUO_PS_ATTACK_DECLARE, definition().subtitle("subtitles.ohyeah.tiansuluo_ps.attack_declare").with(sound("ohyeah:entity/tiansuluo/attack_declare_01"))); // 复用
-        add(ModSoundEvents.TIANSULUO_PS_GROW_UP, definition().subtitle("subtitles.ohyeah.tiansuluo_ps.grow_up").with(sound("ohyeah:entity/tiansuluo_pink_scarf/grow_up_01")));
-        add(ModSoundEvents.TIANSULUO_PS_SHEAR_REACT, definition().subtitle("subtitles.ohyeah.tiansuluo_ps.shear_react").with(sound("ohyeah:entity/tiansuluo/shear_react_01"))); // 复用
+        add(ModSoundEvents.TENSORA_SCARF_HURT_CHIPS_FIRST_FOR_YOU, definition().subtitle("subtitles.ohyeah.tensora.scarf_hurt").with(sound(scarfSound(TensoraScarfSounds.HURT_CHIPS_FIRST_FOR_YOU))));
+        add(ModSoundEvents.TENSORA_SCARF_HURT_DONT_GRAB_ME_CRY, definition().subtitle("subtitles.ohyeah.tensora.scarf_hurt").with(sound(scarfSound(TensoraScarfSounds.HURT_DONT_GRAB_ME_CRY))));
+        add(ModSoundEvents.TENSORA_SCARF_HURT_CUTEST_FEET, definition().subtitle("subtitles.ohyeah.tensora.scarf_hurt").with(sound(scarfSound(TensoraScarfSounds.HURT_CUTEST_FEET))));
+        add(ModSoundEvents.TENSORA_SCARF_HURT_QUICK_ESCAPE, definition().subtitle("subtitles.ohyeah.tensora.scarf_hurt").with(sound(scarfSound(TensoraScarfSounds.HURT_QUICK_ESCAPE))));
+        add(ModSoundEvents.TENSORA_SCARF_HURT_BABY_UNCOMFORTABLE, definition().subtitle("subtitles.ohyeah.tensora.scarf_hurt").with(sound(scarfSound(TensoraScarfSounds.HURT_BABY_UNCOMFORTABLE))));
+        add(ModSoundEvents.TENSORA_SCARF_HURT_LYING_DOWN_PAIN, definition().subtitle("subtitles.ohyeah.tensora.scarf_hurt").with(sound(scarfSound(TensoraScarfSounds.HURT_LYING_DOWN_PAIN))));
+        add(ModSoundEvents.TENSORA_SCARF_HURT_SCARED_PLEASE_DONT, definition().subtitle("subtitles.ohyeah.tensora.scarf_hurt").with(sound(scarfSound(TensoraScarfSounds.HURT_SCARED_PLEASE_DONT))));
+        add(ModSoundEvents.TENSORA_SCARF_HURT_BULLIED_LET_GO, definition().subtitle("subtitles.ohyeah.tensora.scarf_hurt").with(sound(scarfSound(TensoraScarfSounds.HURT_BULLIED_LET_GO))));
+        add(ModSoundEvents.TENSORA_SCARF_HURT_BELLY_ACHE, definition().subtitle("subtitles.ohyeah.tensora.scarf_hurt").with(sound(scarfSound(TensoraScarfSounds.HURT_BELLY_ACHE))));
+        add(ModSoundEvents.TENSORA_SCARF_DEATH_BAD_HUMAN_LEFT, definition().subtitle("subtitles.ohyeah.tensora.scarf_death").with(sound(scarfSound(TensoraScarfSounds.DEATH_BAD_HUMAN_LEFT))));
+        add(ModSoundEvents.TENSORA_SCARF_EAT_NANANA_YUMMY, definition().subtitle("subtitles.ohyeah.tensora.scarf_eat").with(sound(scarfSound(TensoraScarfSounds.EAT_NANANA_YUMMY))));
+        add(ModSoundEvents.TENSORA_SCARF_BREED_ALL_MY_BABIES, definition().subtitle("subtitles.ohyeah.tensora.scarf_breed_success").with(sound(scarfSound(TensoraScarfSounds.BREED_ALL_MY_BABIES))));
+        add(ModSoundEvents.TENSORA_SCARF_GROW_UP_WAKING_UP, definition().subtitle("subtitles.ohyeah.tensora.scarf_grow_up").with(sound(scarfSound(TensoraScarfSounds.GROW_UP_WAKING_UP))));
+    }
 
-        // --- Suxia ---
-        add(ModSoundEvents.SUXIA_AMBIENT, definition().subtitle("subtitles.ohyeah.suxia.ambient").with(sound("minecraft:entity.squid.ambient", SoundDefinition.SoundType.EVENT)));
-        add(ModSoundEvents.SUXIA_HURT, definition().subtitle("subtitles.ohyeah.suxia.hurt").with(sound("minecraft:entity.squid.hurt", SoundDefinition.SoundType.EVENT)));
-        add(ModSoundEvents.SUXIA_DEATH, definition().subtitle("subtitles.ohyeah.suxia.death").with(sound("minecraft:entity.squid.death", SoundDefinition.SoundType.EVENT)));
-        add(ModSoundEvents.SUXIA_LUANLUAN_SHOT, definition().subtitle("subtitles.ohyeah.suxia.luanluan_shot").with(sound("minecraft:entity.snowball.throw", SoundDefinition.SoundType.EVENT)));
+    private static String scarfSound(String contentKey) {
+        return "ohyeah:entity/tensora/scarf/" + contentKey;
     }
 }

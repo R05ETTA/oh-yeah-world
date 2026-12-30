@@ -1,14 +1,8 @@
 package com.ohyeah.ohyeahmod.registry;
 
 import com.ohyeah.ohyeahmod.OhYeah;
-import com.ohyeah.ohyeahmod.entity.suxia.SuxiaEntity;
-import com.ohyeah.ohyeahmod.entity.suxia.SuxiaLuanluanProjectileEntity;
-import com.ohyeah.ohyeahmod.entity.suxia.SuxiaProfile;
-import com.ohyeah.ohyeahmod.entity.tiansuluobattleface.BattleFaceProfile;
-import com.ohyeah.ohyeahmod.entity.tiansuluobattleface.TiansuluoBattleFaceEntity;
-import com.ohyeah.ohyeahmod.entity.tiansuluopinkscarf.PinkScarfProfile;
-import com.ohyeah.ohyeahmod.entity.tiansuluopinkscarf.PinkScarfProjectileEntity;
-import com.ohyeah.ohyeahmod.entity.tiansuluopinkscarf.TiansuluoPinkScarfEntity;
+import com.ohyeah.ohyeahmod.entity.tensora.TensoraEntity;
+import com.ohyeah.ohyeahmod.entity.tensora.TensoraProjectileEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -21,46 +15,27 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModEntityTypes {
-    private static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, OhYeah.MODID);
+    private static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
+            DeferredRegister.create(Registries.ENTITY_TYPE, OhYeah.MODID);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<TiansuluoPinkScarfEntity>> TIANSULUO_PINK_SCARF = ENTITY_TYPES.register(
-            "tiansuluo_pink_scarf",
-            () -> EntityType.Builder.of(TiansuluoPinkScarfEntity::new, MobCategory.CREATURE)
-                    .sized(PinkScarfProfile.WIDTH, PinkScarfProfile.HEIGHT)
-                    .clientTrackingRange(8)
-                    .build("tiansuluo_pink_scarf")
+    /** 独立天素罗物种实体。 */
+    public static final DeferredHolder<EntityType<?>, EntityType<TensoraEntity>> TENSORA = ENTITY_TYPES.register(
+            "tensora",
+            () -> EntityType.Builder.of(TensoraEntity::new, MobCategory.CREATURE)
+                    .sized(1.0F, 1.6F)
+                    .clientTrackingRange(10)
+                    .build("tensora")
     );
-    public static final DeferredHolder<EntityType<?>, EntityType<PinkScarfProjectileEntity>> TIANSULUO_PINK_SCARF_PROJECTILE = ENTITY_TYPES.register(
-            "tiansuluo_pink_scarf_projectile",
-            () -> EntityType.Builder.<PinkScarfProjectileEntity>of(PinkScarfProjectileEntity::new, MobCategory.MISC)
-                    .sized(0.25F, 0.25F)
-                    .clientTrackingRange(4)
-                    .updateInterval(10)
-                    .build("tiansuluo_pink_scarf_projectile")
-    );
-    public static final DeferredHolder<EntityType<?>, EntityType<TiansuluoBattleFaceEntity>> TIANSULUO_BATTLE_FACE = ENTITY_TYPES.register(
-            "tiansuluo_battle_face",
-            () -> EntityType.Builder.of(TiansuluoBattleFaceEntity::new, MobCategory.CREATURE)
-                    .sized(BattleFaceProfile.TARGET_ADULT_WIDTH, BattleFaceProfile.TARGET_ADULT_HEIGHT)
-                    .clientTrackingRange(8)
-                    .build("tiansuluo_battle_face")
-    );
-    public static final DeferredHolder<EntityType<?>, EntityType<SuxiaEntity>> SUXIA = ENTITY_TYPES.register(
-            "suxia",
-            () -> EntityType.Builder.of(SuxiaEntity::new, MobCategory.WATER_CREATURE)
-                    .sized(SuxiaProfile.WIDTH, SuxiaProfile.HEIGHT)
-                    .eyeHeight(0.4F)
-                    .clientTrackingRange(8)
-                    .build("suxia")
-    );
-    public static final DeferredHolder<EntityType<?>, EntityType<SuxiaLuanluanProjectileEntity>> SUXIA_LUANLUAN_PROJECTILE = ENTITY_TYPES.register(
-            "suxia_luanluan_projectile",
-            () -> EntityType.Builder.<SuxiaLuanluanProjectileEntity>of(SuxiaLuanluanProjectileEntity::new, MobCategory.MISC)
-                    .sized(0.25F, 0.25F)
-                    .clientTrackingRange(4)
-                    .updateInterval(10)
-                    .build("suxia_luanluan_projectile")
-    );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<TensoraProjectileEntity>> TENSORA_PROJECTILE =
+            ENTITY_TYPES.register(
+                    "tensora_projectile",
+                    () -> EntityType.Builder.<TensoraProjectileEntity>of(TensoraProjectileEntity::new, MobCategory.MISC)
+                            .sized(0.25F, 0.25F)
+                            .clientTrackingRange(4)
+                            .updateInterval(10)
+                            .build("tensora_projectile")
+            );
 
     private ModEntityTypes() {
     }
@@ -72,14 +47,16 @@ public final class ModEntityTypes {
     }
 
     private static void onEntityAttributeCreation(EntityAttributeCreationEvent event) {
-        event.put(TIANSULUO_PINK_SCARF.get(), TiansuluoPinkScarfEntity.createAttributes().build());
-        event.put(TIANSULUO_BATTLE_FACE.get(), TiansuluoBattleFaceEntity.createAttributes().build());
-        event.put(SUXIA.get(), SuxiaEntity.createAttributes().build());
+        event.put(TENSORA.get(), TensoraEntity.createAttributes().build());
     }
 
     private static void onSpawnPlacementRegister(RegisterSpawnPlacementsEvent event) {
-        event.register(TIANSULUO_PINK_SCARF.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, TiansuluoPinkScarfEntity::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
-        event.register(TIANSULUO_BATTLE_FACE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, TiansuluoBattleFaceEntity::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
-        event.register(SUXIA.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, SuxiaEntity::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(
+                TENSORA.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                TensoraEntity::canSpawn,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
     }
 }

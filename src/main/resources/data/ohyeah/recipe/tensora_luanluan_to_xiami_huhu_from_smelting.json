@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "ohyeah:tensora_luanluan"
+  },
+  "result": {
+    "id": "ohyeah:xiami_huhu"
+  }
+}

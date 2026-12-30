@@ -17,12 +17,26 @@ tasks.named('wrapper', Wrapper).configure {
 version = mod_version
 group = mod_group_id
 
+def tensoraNonRuntimeResources = [
+        "assets/ohyeah/tensora/.gitattributes",
+        "assets/ohyeah/tensora/.gitignore",
+        "assets/ohyeah/tensora/*.md",
+        "assets/ohyeah/tensora/LICENSE",
+        "assets/ohyeah/tensora/index.html",
+        "assets/ohyeah/tensora/models/**",
+        "assets/ohyeah/tensora/previews/**",
+        "assets/ohyeah/tensora/viewer/**",
+        "assets/ohyeah/tensora/docs/**",
+        "assets/ohyeah/tensora/tools/**",
+]
+
 sourceSets.main.resources {
     // Generated resources are merged into the final resource directory after runData.
 
     // Exclude common development only resources from finalized outputs
     exclude("**/*.bbmodel") // BlockBench project files
     exclude("**/.cache/**") // datagen cache files
+    tensoraNonRuntimeResources.each { exclude(it) }
 }
 
 repositories {
@@ -180,6 +194,7 @@ var prepareGeneratedResourcesForPackaging = tasks.register("prepareGeneratedReso
     from("src/main/resources") {
         exclude("**/*.bbmodel")
         exclude("**/.cache/**")
+        tensoraNonRuntimeResources.each { exclude(it) }
     }
     from(generateModMetadata)
     from("src/generated/resources") {
@@ -207,11 +222,9 @@ var soundModId = mod_id.toString()
 var soundDefinitions = layout.projectDirectory.file("src/generated/resources/assets/${soundModId}/sounds.json")
 var soundAssets = layout.projectDirectory.dir("src/main/resources/assets/${mod_id}/sounds")
 var soundLang = layout.projectDirectory.dir("src/generated/resources/assets/${mod_id}/lang")
-var ambientRegistrySource = layout.projectDirectory.file("src/main/java/com/ohyeah/ohyeahmod/registry/ModSoundEvents.java")
 def soundDefinitionsFile = soundDefinitions.asFile
 def soundAssetsRoot = soundAssets.asFile
 def soundLangRoot = soundLang.asFile
-def ambientRegistryFile = ambientRegistrySource.asFile
 def soundAssetFiles = fileTree(soundAssetsRoot).matching {
     include "**/*.ogg"
 }
@@ -221,7 +234,7 @@ var verifySoundAssets = tasks.register("verifySoundAssets") {
     dependsOn tasks.named("runData")
     inputs.file(soundDefinitions)
     inputs.dir(soundAssets)
-    inputs.files(soundLang.file("en_us.json"), soundLang.file("zh_cn.json"), ambientRegistrySource)
+    inputs.files(soundLang.file("en_us.json"), soundLang.file("zh_cn.json"))
 
     doLast {
         if (!soundDefinitionsFile.isFile()) {
@@ -284,25 +297,6 @@ var verifySoundAssets = tasks.register("verifySoundAssets") {
             }
         }
 
-        def ambientPrefix = "tiansuluo_ps.ambient_"
-        def ambientKeys = definitions.keySet().findAll { key ->
-            key.startsWith(ambientPrefix) && key.substring(ambientPrefix.length()) ==~ /\d{2}/
-        }.sort()
-        if (!ambientKeys.isEmpty()) {
-            def numbers = ambientKeys.collect { key -> key.substring(ambientPrefix.length()).toInteger() }
-            def expectedKeys = (1..numbers.size()).collect { index ->
-                String.format(java.util.Locale.ROOT, "${ambientPrefix}%02d", index)
-            }
-            if (ambientKeys != expectedKeys) {
-                errors.add("Pink Scarf ambient event IDs must be consecutive from 01: ${ambientKeys}")
-            }
-        }
-
-        def variantMatcher = ambientRegistryFile.text =~ /TIANSULUO_PS_AMBIENT_VARIANT_COUNT\s*=\s*(\d+)/
-        if (variantMatcher.find() && ambientKeys.size() != variantMatcher.group(1).toInteger()) {
-            errors.add("Generated Pink Scarf ambient event count ${ambientKeys.size()} differs from registry count ${variantMatcher.group(1)}")
-        }
-
         if (!errors.isEmpty()) {
             throw new GradleException("Sound asset verification failed:\n - ${errors.join('\n - ')}")
         }
@@ -313,32 +307,19 @@ var verifySoundAssets = tasks.register("verifySoundAssets") {
 var modJar = tasks.named("jar", Jar).flatMap { it.archiveFile }
 var requiredJarResources = [
         "assets/ohyeah/sounds.json",
-        "assets/ohyeah/sounds/entity/tiansuluo/notice_player_01.ogg",
-        "assets/ohyeah/sounds/entity/tiansuluo/luanluan_block_broken_01.ogg",
-        "assets/ohyeah/sounds/entity/tiansuluo_pink_scarf/luanluan_block_broken_01.ogg",
         "assets/ohyeah/lang/en_us.json",
         "assets/ohyeah/lang/zh_cn.json",
-        "assets/ohyeah/models/item/pink_scarf_warm_scarf.json",
-        "assets/ohyeah/textures/item/pink_scarf_warm_scarf.png",
-        "assets/ohyeah/textures/entity/player/pink_scarf_warm_scarf.png",
-        "assets/ohyeah/blockstates/tiansuluo_pink_scarf_luanluan_block.json",
-        "data/ohyeah/advancement/root.json",
-        "data/ohyeah/advancement/one_percent_warmth.json",
-        "data/ohyeah/loot_table/entities/suxia.json",
-        "data/ohyeah/neoforge/biome_modifier/suxia_spawn.json",
+        "assets/ohyeah/models/item/tensora_luanluan.json",
+        "assets/ohyeah/textures/item/tensora_luanluan.png",
+        "assets/ohyeah/sounds/entity/tensora/ambient_oh_yeah.ogg",
+        "assets/ohyeah/sounds/entity/tensora/scarf/ambient_like_like_like.ogg",
+        "data/ohyeah/loot_table/entities/tensora.json",
+        "data/ohyeah/neoforge/biome_modifier/tensora_spawn.json",
         "data/ohyeah/structure/empty.nbt",
-        "data/ohyeah/recipe/tiansuluo_pink_scarf_luanluan_to_xiami_huhu.json",
-        "data/ohyeah/recipe/tiansuluo_pink_scarf_luanluan_to_xiami_huhu_from_smelting.json",
-        "data/ohyeah/recipe/tiansuluo_pink_scarf_luanluan_to_xiami_huhu_from_campfire_cooking.json",
-        "data/ohyeah/recipe/tiansuluo_battle_face_luanluan_to_xiami_huhu.json",
-        "data/ohyeah/recipe/tiansuluo_battle_face_luanluan_to_xiami_huhu_from_smelting.json",
-        "data/ohyeah/recipe/tiansuluo_battle_face_luanluan_to_xiami_huhu_from_campfire_cooking.json",
-        "data/ohyeah/advancement/recipes/food/tiansuluo_pink_scarf_luanluan_to_xiami_huhu.json",
-        "data/ohyeah/advancement/recipes/food/tiansuluo_pink_scarf_luanluan_to_xiami_huhu_from_smelting.json",
-        "data/ohyeah/advancement/recipes/food/tiansuluo_pink_scarf_luanluan_to_xiami_huhu_from_campfire_cooking.json",
-        "data/ohyeah/advancement/recipes/food/tiansuluo_battle_face_luanluan_to_xiami_huhu.json",
-        "data/ohyeah/advancement/recipes/food/tiansuluo_battle_face_luanluan_to_xiami_huhu_from_smelting.json",
-        "data/ohyeah/advancement/recipes/food/tiansuluo_battle_face_luanluan_to_xiami_huhu_from_campfire_cooking.json",
+        "data/ohyeah/recipe/tensora_luanluan_to_xiami_huhu.json",
+        "data/ohyeah/recipe/tensora_luanluan_to_xiami_huhu_from_smelting.json",
+        "data/ohyeah/recipe/tensora_luanluan_to_xiami_huhu_from_campfire_cooking.json",
+        "data/ohyeah/recipe/chips_from_baked_potato.json",
 ]
 
 var verifyJarResources = tasks.register("verifyJarResources") {
@@ -355,6 +336,21 @@ var verifyJarResources = tasks.register("verifyJarResources") {
             }
             if (zip.stream().anyMatch { entry -> entry.name.startsWith(".cache/") }) {
                 throw new GradleException("Datagen cache files must not be packaged in the mod JAR")
+            }
+            def forbiddenPrefixes = [
+                    "assets/ohyeah/tensora/models/",
+                    "assets/ohyeah/tensora/previews/",
+                    "assets/ohyeah/tensora/viewer/",
+                    "assets/ohyeah/tensora/docs/",
+                    "assets/ohyeah/tensora/tools/",
+            ]
+            def packagedDocs = zip.stream().anyMatch { entry ->
+                entry.name == "assets/ohyeah/tensora/index.html" ||
+                        entry.name == "assets/ohyeah/tensora/LICENSE" ||
+                        forbiddenPrefixes.any { prefix -> entry.name.startsWith(prefix) }
+            }
+            if (packagedDocs) {
+                throw new GradleException("Non-runtime Tensora viewer/model source files must not be packaged in the mod JAR")
             }
         }
         if (!missing.isEmpty()) {

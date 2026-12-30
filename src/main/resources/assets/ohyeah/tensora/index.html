@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>天素罗 · 模型图鉴 | Tensora Models</title>
+  <link rel="stylesheet" href="viewer/studio.css">
+</head>
+<body>
+<header><a class="brand" href="README.md">天素罗<span>TENSORA MODELS</span></a>
+<nav><a href="docs/rendering.md">模组渲染</a><a href="docs/bones.md">骨骼说明</a><a href="README.md">使用指南 ↗</a></nav></header>
+<main>
+<div class="heading"><div><h1>模型图鉴</h1><p>Blockbench 全精度预览 <span> / </span> 01 — 04</p></div>
+<button id="family" aria-pressed="false">同框看比例</button></div>
+<div class="layout">
+<section class="panel" aria-label="三维预览">
+ <div class="stage" id="stage">
+   <div id="label"></div><canvas id="scene" aria-label="三维模型，左右拖动旋转，上下拖动俯仰，滚轮缩放" tabindex="0"></canvas>
+   <div class="views"><button data-angle="0">正面</button><button data-angle="38">斜前</button><button data-angle="90">侧面</button><button data-angle="180">背面</button></div>
+   <div class="camera"><button id="auto" title="自动旋转" aria-pressed="false">旋转</button><button id="reset">复位</button></div>
+   <div id="fallback" hidden><img src="previews/family.png" alt="天素罗四款模型"><p id="error" role="alert"></p></div>
+ </div>
+ <div class="deck">
+   <button id="play" title="播放或暂停" aria-label="播放或暂停">Ⅱ</button>
+   <div class="take"><b id="take"></b><output id="time"></output><input type="range" min="0" max="1000" value="0" id="seek" aria-label="播放进度"></div>
+   <button id="repeat" aria-pressed="true">循环</button>
+ </div>
+</section>
+<aside>
+ <div id="models" aria-label="模型"></div>
+ <div class="info"><span id="number"></span><div><h2 id="name"></h2><div id="counts"></div></div></div>
+ <div class="controls">
+  <div class="row"><h3>表情</h3><a href="docs/expressions.md">切换说明 ↗</a></div>
+  <div id="faces"></div>
+  <div class="row"><h3><label for="anim">动作</label></h3><a href="docs/animations.md">动作表 ↗</a></div>
+  <select id="anim"></select>
+  <div id="props"></div>
+ </div>
+ <div class="download"><a id="get" download>下载 .bbmodel <span>↓</span></a><small id="help"></small></div>
+</aside>
+</div>
+<footer><span>拖动旋转 · 滚轮缩放 · 双击复位</span><span><a href="CREDITS.md">Infnunu</a> · <a href="LICENSE">CC BY-NC-SA 4.0</a> · <a href="VIDEO-PERMISSION.md">视频收益许可</a> · v1.0.1</span></footer>
+</main>
+<script src="viewer/data.js"></script><script src="viewer/render.js"></script><script src="viewer/studio.js"></script>
+</body></html>

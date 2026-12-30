@@ -26,7 +26,6 @@ public final class ModDataGenerators {
 
         // --- Client Side (Assets) ---
         generator.addProvider(event.includeClient(), new ModSoundDefinitionsProvider(output, existingFileHelper));
-        generator.addProvider(event.includeClient(), new ModBlockStateProvider(output, existingFileHelper));
         generator.addProvider(event.includeClient(), new ModItemModelProvider(output, existingFileHelper));
         generator.addProvider(event.includeClient(), new ModLangProvider.English(output));
         generator.addProvider(event.includeClient(), new ModLangProvider.Chinese(output));

@@ -1,0 +1,135 @@
+package com.ohyeah.ohyeahmod.entity.tensora;
+
+import com.ohyeah.ohyeahmod.registry.ModItems;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.List;
+
+/** 独立天素罗物种参数：阶段尺寸、属性、孵化、驯服、繁殖、首领生成。 */
+public final class TensoraProfile {
+    public static final String SPECIES_ID = "tensora";
+
+    // 自然生成
+    public static final int SPAWN_WEIGHT = 6;
+    public static final int SPAWN_MIN_GROUP = 1;
+    public static final int SPAWN_MAX_GROUP = 1;
+    public static final List<String> SPAWN_BIOMES = List.of(
+            "minecraft:plains",
+            "minecraft:sunflower_plains",
+            "minecraft:snowy_plains",
+            "minecraft:meadow",
+            "minecraft:forest",
+            "minecraft:flower_forest",
+            "minecraft:birch_forest",
+            "minecraft:dark_forest",
+            "minecraft:taiga",
+            "minecraft:snowy_taiga",
+            "minecraft:cherry_grove",
+            "#minecraft:is_savanna"
+    );
+    /** 自然生成群落中有多少比例由野生首领 KING 带领。 */
+    public static final double KING_SPAWN_CHANCE = 0.25D;
+    /** 野生首领中有多少比例是具名 Boss「战斗脸」。 */
+    public static final double BATTLE_FACE_SPAWN_CHANCE = 0.25D;
+    /** 自然生成群落保底包含的栾栾数量范围。 */
+    public static final int HERD_MIN_LUANLUAN = 1;
+    public static final int HERD_MAX_LUANLUAN = 2;
+    /** 自然生成群落保底包含的欧耶蛋数量范围。 */
+    public static final int HERD_MIN_EGG = 1;
+    public static final int HERD_MAX_EGG = 2;
+    /** 无 KING 时有概率额外跟随的成年天素罗上限。 */
+    public static final int HERD_MAX_EXTRA_ADULTS = 1;
+    /** 群落中随机出现的猫耳、围巾配饰概率。 */
+    public static final double HERD_CAT_EARS_CHANCE = 0.25D;
+    public static final double HERD_SCARF_CHANCE = 0.15D;
+
+    // 生命周期
+    public static final int LUANLUAN_HATCH_TICKS = 2400;
+    public static final float TAME_CHANCE = 0.33F;
+    public static final float FEED_HEAL_AMOUNT = 4.0F;
+    public static final int LIKED_FOOD_GROWTH_SECONDS = 300;
+
+    // 属性
+    public static final double HEALTH_LUANLUAN = 8.0D;
+    public static final double HEALTH_EGG = 12.0D;
+    public static final double HEALTH_TENSORA = 24.0D;
+    public static final double HEALTH_KING = 80.0D;
+    public static final double HEALTH_BATTLE_FACE = 120.0D;
+
+    public static final double ATTACK_LUANLUAN = 0.0D;
+    public static final double ATTACK_EGG = 1.0D;
+    public static final double ATTACK_TENSORA = 4.0D;
+    public static final double ATTACK_KING = 6.0D;
+    public static final double ATTACK_BATTLE_FACE = 9.0D;
+
+    public static final double BASE_MOVEMENT_SPEED = 0.28D;
+    public static final double BASE_FOLLOW_RANGE = 24.0D;
+    public static final double KING_MOVEMENT_SPEED = 0.30D;
+    public static final double KING_FOLLOW_RANGE = 32.0D;
+    public static final double KING_KNOCKBACK_RESISTANCE = 0.6D;
+
+    public static final int KING_REGENERATION_INTERVAL_TICKS = 20;
+    public static final int KING_REGENERATION_DELAY_TICKS = 80;
+    public static final float KING_REGENERATION_AMOUNT = 1.0F;
+    /** 受击后脚球掉落的概率；脚球不会作为正常生成状态缺失。 */
+    public static final float FOOT_LOSS_CHANCE = 0.25F;
+
+    // 战斗系统
+    public static final int RAM_COOLDOWN_TICKS = 80;
+    public static final int RAM_DURATION_TICKS = 12;
+    public static final int LUANLUAN_SHOT_COOLDOWN_TICKS = 60;
+    public static final int OBJECT_THROW_COOLDOWN_TICKS = 60;
+    public static final int BLOCK_THROW_COOLDOWN_TICKS = 100;
+    public static final float LUANLUAN_SHOT_DAMAGE_TENSORA = 2.0F;
+    public static final float LUANLUAN_SHOT_DAMAGE_KING = 4.0F;
+    public static final float RAM_DAMAGE_MULTIPLIER = 1.15F;
+
+    // 客户端声音事件（事件名按内容命名）
+    public static final byte EVENT_ATTACK_RAPID_BURST_SHOTS = -81;
+    public static final byte EVENT_ATTACK_DECLARE = -80;
+    public static final byte EVENT_ATTACK_SINGLE_SHOT = -79;
+    public static final byte EVENT_ATTACK_END = -78;
+    public static final byte EVENT_EAT = -77;
+    public static final byte EVENT_EAT_FAVORITE = -76;
+    public static final byte EVENT_BREED_SUCCESS = -75;
+    public static final byte EVENT_GROW_UP = -74;
+    public static final byte EVENT_NOTICE_PLAYER = -73;
+    public static final byte EVENT_HURT = -72;
+    public static final byte EVENT_DEATH = -71;
+    public static final byte EVENT_STARTLE = -70;
+    public static final byte EVENT_HATCH = -69;
+
+    private TensoraProfile() {
+    }
+
+    public static boolean isFood(ItemStack stack) {
+        return stack.is(Items.WHEAT)
+                || stack.is(Items.CARROT)
+                || stack.is(Items.BEETROOT)
+                || stack.is(Items.POTATO)
+                || isFavoriteFood(stack);
+    }
+
+    public static boolean isFavoriteFood(ItemStack stack) {
+        return stack.is(ModItems.CHIPS.get()) || stack.is(ModItems.XIAMI_HUHU.get());
+    }
+
+    public static double maxHealth(TensoraForm form, boolean battleFace) {
+        return switch (form) {
+            case LUANLUAN -> HEALTH_LUANLUAN;
+            case EGG -> HEALTH_EGG;
+            case TENSORA -> HEALTH_TENSORA;
+            case KING -> battleFace ? HEALTH_BATTLE_FACE : HEALTH_KING;
+        };
+    }
+
+    public static double attackDamage(TensoraForm form, boolean battleFace) {
+        return switch (form) {
+            case LUANLUAN -> ATTACK_LUANLUAN;
+            case EGG -> ATTACK_EGG;
+            case TENSORA -> ATTACK_TENSORA;
+            case KING -> battleFace ? ATTACK_BATTLE_FACE : ATTACK_KING;
+        };
+    }
+}

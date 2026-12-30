@@ -2,12 +2,11 @@ package com.ohyeah.ohyeahmod.registry;
 
 import com.ohyeah.ohyeahmod.OhYeah;
 import com.ohyeah.ohyeahmod.item.ChipsItem;
+import com.ohyeah.ohyeahmod.item.TensoraAccessoryItem;
+import com.ohyeah.ohyeahmod.item.TensoraFootBallItem;
+import com.ohyeah.ohyeahmod.item.TensoraLuanluanItem;
 import com.ohyeah.ohyeahmod.item.XiamiHuhuItem;
-import com.ohyeah.ohyeahmod.item.pinkscarf.PinkScarfWearableItem;
-import com.ohyeah.ohyeahmod.item.pinkscarf.PinkScarfWearableProfile;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -19,42 +18,17 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModItems {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(OhYeah.MODID);
 
-    // ====================================================================================
-    // [1. 刷怪蛋 (Spawn Eggs)]
-    // ====================================================================================
-    public static final DeferredItem<Item> TIANSULUO_PINK_SCARF_EGG = ITEMS.register(
-            "tiansuluo_pink_scarf_egg", 
-            () -> new DeferredSpawnEggItem(ModEntityTypes.TIANSULUO_PINK_SCARF, 0xF3D7A6, 0x9D6E52, new Item.Properties())
-    );
-    public static final DeferredItem<Item> TIANSULUO_BATTLE_FACE_EGG = ITEMS.register(
-            "tiansuluo_battle_face_egg", 
-            () -> new DeferredSpawnEggItem(ModEntityTypes.TIANSULUO_BATTLE_FACE, 0xF3D7A6, 0x9D6E52, new Item.Properties())
-    );
-    public static final DeferredItem<Item> SUXIA_EGG = ITEMS.register(
-            "suxia_egg", 
-            () -> new DeferredSpawnEggItem(ModEntityTypes.SUXIA, 0x4E617B, 0xB7C9D9, new Item.Properties())
+    public static final DeferredItem<Item> TENSORA_SPAWN_EGG = ITEMS.register(
+            "tensora_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntityTypes.TENSORA, 0xF3D7A6, 0x9D6E52, new Item.Properties())
     );
 
-    // ====================================================================================
-    // [2. 方块物品 (BlockItems)]
-    // ====================================================================================
-    public static final DeferredItem<BlockItem> TIANSULUO_PINK_SCARF_LUANLUAN_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TIANSULUO_PINK_SCARF_LUANLUAN_BLOCK);
-    public static final DeferredItem<BlockItem> TIANSULUO_BATTLE_FACE_LUANLUAN_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TIANSULUO_BATTLE_FACE_LUANLUAN_BLOCK);
-
-    // ====================================================================================
-    // [3. 自定义普通物品 (Custom Items)]
-    // ====================================================================================
+    public static final DeferredItem<Item> TENSORA_LUANLUAN = ITEMS.register("tensora_luanluan", TensoraLuanluanItem::new);
+    public static final DeferredItem<Item> TENSORA_SCARF = ITEMS.register("tensora_scarf", () -> new TensoraAccessoryItem(false));
+    public static final DeferredItem<Item> TENSORA_CAT_EARS = ITEMS.register("tensora_cat_ears", () -> new TensoraAccessoryItem(true));
+    public static final DeferredItem<Item> TENSORA_FOOT_BALL = ITEMS.register("tensora_foot_ball", TensoraFootBallItem::new);
     public static final DeferredItem<Item> XIAMI_HUHU = ITEMS.register("xiami_huhu", XiamiHuhuItem::new);
     public static final DeferredItem<Item> CHIPS = ITEMS.register("chips", ChipsItem::new);
-    public static final DeferredItem<PinkScarfWearableItem> PINK_SCARF_WARM_SCARF = ITEMS.register(
-            "pink_scarf_warm_scarf",
-            () -> new PinkScarfWearableItem(
-                    ModArmorMaterials.PINK_SCARF,
-                    new Item.Properties()
-                            .durability(PinkScarfWearableProfile.MAX_DURABILITY)
-                            .rarity(Rarity.EPIC)
-            )
-    );
 
     private ModItems() {
     }

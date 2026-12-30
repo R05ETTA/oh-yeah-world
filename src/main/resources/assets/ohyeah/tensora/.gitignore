@@ -1,0 +1,20 @@
+# Editor and OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.bbmodel.bak
+*.bbmodel~
+*.tmp
+*.log
+__pycache__/
+*.pyc
+.venv/
+.idea/
+.vscode/
+# Personal material and work-in-progress files
+/local/
+/references/
+/scratch/
+/dist/
+*.zip
+*.jar

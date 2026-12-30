@@ -1,24 +1,28 @@
 package com.ohyeah.ohyeahmod.data;
 
-import com.ohyeah.ohyeahmod.registry.ModBlocks;
+import com.ohyeah.ohyeahmod.entity.tensora.TensoraNbt;
 import com.ohyeah.ohyeahmod.registry.ModEntityTypes;
 import com.ohyeah.ohyeahmod.registry.ModItems;
+import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.NbtPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.data.loot.EntityLootSubProvider;
 import net.minecraft.data.loot.LootTableProvider;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlags;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -30,29 +34,8 @@ import java.util.stream.Stream;
 public final class ModLootTableProvider {
     public static LootTableProvider create(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         return new LootTableProvider(output, Set.of(), List.of(
-                new LootTableProvider.SubProviderEntry(ModBlockLoot::new, LootContextParamSets.BLOCK),
                 new LootTableProvider.SubProviderEntry(ModEntityLoot::new, LootContextParamSets.ENTITY)
         ), registries);
-    }
-
-    public static class ModBlockLoot extends BlockLootSubProvider {
-        protected ModBlockLoot(HolderLookup.Provider registries) {
-            super(Collections.emptySet(), FeatureFlags.REGISTRY.allFlags(), registries);
-        }
-
-        @Override
-        protected void generate() {
-            add(ModBlocks.TIANSULUO_PINK_SCARF_LUANLUAN_BLOCK.get(), LootTable.lootTable());
-            add(ModBlocks.TIANSULUO_BATTLE_FACE_LUANLUAN_BLOCK.get(), LootTable.lootTable());
-        }
-
-        @Override
-        protected Iterable<Block> getKnownBlocks() {
-            return Stream.of(
-                    ModBlocks.TIANSULUO_PINK_SCARF_LUANLUAN_BLOCK,
-                    ModBlocks.TIANSULUO_BATTLE_FACE_LUANLUAN_BLOCK
-            ).map(supplier -> (Block) supplier.get())::iterator;
-        }
     }
 
     public static class ModEntityLoot extends EntityLootSubProvider {
@@ -62,30 +45,58 @@ public final class ModLootTableProvider {
 
         @Override
         public void generate() {
-            // 天素罗掉落由实体类运行时控制，但仍需生成空表满足 EntityLootSubProvider 的已知实体校验。
-            this.add(ModEntityTypes.TIANSULUO_PINK_SCARF.get(), LootTable.lootTable());
-            this.add(ModEntityTypes.TIANSULUO_BATTLE_FACE.get(), LootTable.lootTable());
-            generateForSpecies(ModEntityTypes.SUXIA.get(), List.of(ModItems.XIAMI_HUHU.get()));
+            this.add(ModEntityTypes.TENSORA.get(), buildTensoraLoot());
         }
 
-        private void generateForSpecies(EntityType<?> type, List<Item> lootItems) {
-            LootTable.Builder builder = LootTable.lootTable();
-            LootPool.Builder pool = LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F));
-            
-            for (Item item : lootItems) {
-                pool.add(LootItem.lootTableItem(item));
-            }
-            
-            this.add(type, builder.withPool(pool));
+        private static LootTable.Builder buildTensoraLoot() {
+            LootPool.Builder common = LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F));
+            common.add(LootItem.lootTableItem(ModItems.TENSORA_LUANLUAN.get())
+                    .when(nbtCondition("luanluan")));
+            common.add(LootItem.lootTableItem(ModItems.CHIPS.get())
+                    .when(nbtCondition("egg"))
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))));
+            common.add(LootItem.lootTableItem(ModItems.CHIPS.get())
+                    .when(nbtCondition("tensora"))
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))));
+            common.add(LootItem.lootTableItem(ModItems.CHIPS.get())
+                    .when(nbtCondition("king"))
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(3.0F, 5.0F))));
+
+            CompoundTag battleFaceTag = new CompoundTag();
+            battleFaceTag.putString(TensoraNbt.FORM, "king");
+            battleFaceTag.putInt(TensoraNbt.KING_VARIANT, 1);
+            LootPool.Builder battleFace = LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F));
+            battleFace.add(LootItem.lootTableItem(ModItems.XIAMI_HUHU.get())
+                    .when(nbtCondition(battleFaceTag)));
+
+            CompoundTag scarfTag = new CompoundTag();
+            scarfTag.putBoolean(TensoraNbt.SCARF, true);
+            LootPool.Builder scarf = LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F));
+            scarf.add(LootItem.lootTableItem(ModItems.TENSORA_SCARF.get())
+                    .when(nbtCondition(scarfTag)));
+
+            return LootTable.lootTable()
+                    .withPool(common)
+                    .withPool(battleFace)
+                    .withPool(scarf);
+        }
+
+        private static LootItemCondition.Builder nbtCondition(String form) {
+            CompoundTag tag = new CompoundTag();
+            tag.putString(TensoraNbt.FORM, form);
+            return nbtCondition(tag);
+        }
+
+        private static LootItemCondition.Builder nbtCondition(CompoundTag tag) {
+            return LootItemEntityPropertyCondition.hasProperties(
+                    LootContext.EntityTarget.THIS,
+                    EntityPredicate.Builder.entity().nbt(new NbtPredicate(tag))
+            );
         }
 
         @Override
         protected Stream<EntityType<?>> getKnownEntityTypes() {
-            return Stream.of(
-                    ModEntityTypes.TIANSULUO_PINK_SCARF.get(),
-                    ModEntityTypes.TIANSULUO_BATTLE_FACE.get(),
-                    ModEntityTypes.SUXIA.get()
-            );
+            return Stream.of(ModEntityTypes.TENSORA.get());
         }
     }
 }

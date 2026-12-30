@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.bin binary
+*.bbmodel -text -diff
+viewer/data.js -diff
+runtime/**/tensora/*.json -text -diff
+LICENSE -text whitespace=-blank-at-eof

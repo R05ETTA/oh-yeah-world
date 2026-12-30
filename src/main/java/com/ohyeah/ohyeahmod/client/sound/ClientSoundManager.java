@@ -1,7 +1,5 @@
 package com.ohyeah.ohyeahmod.client.sound;
 
-import com.ohyeah.ohyeahmod.entity.tiansuluobattleface.TiansuluoBattleFaceEntity;
-import com.ohyeah.ohyeahmod.entity.tiansuluopinkscarf.TiansuluoPinkScarfEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -127,7 +125,7 @@ public final class ClientSoundManager {
             return;
         }
 
-        if (!entity.isAlive() || entity.isSilent() || isSilenced(entity)) {
+        if (!entity.isAlive() || entity.isSilent()) {
             state.deferAmbient(gameTime);
             return;
         }
@@ -201,7 +199,7 @@ public final class ClientSoundManager {
             boolean allowWhenSilenced,
             boolean restartIfSameSound
     ) {
-        if (sound == null || (entity.isSilent() || isSilenced(entity)) && !allowWhenSilenced) {
+        if (sound == null || (entity.isSilent()) && !allowWhenSilenced) {
             return;
         }
 
@@ -238,7 +236,7 @@ public final class ClientSoundManager {
 
     /**
      * 播放脱离实体绑定的一次性主声音；抢占判断仍与普通动作音完全一致。
-     * 供死亡语音和栾栾块被破坏语音使用。
+     * 供死亡语音和栾栾道具相关反馈使用。
      */
     public static void playDetachedAction(
             LivingEntity entity,
@@ -247,7 +245,7 @@ public final class ClientSoundManager {
             int priority,
             boolean allowWhenSilenced
     ) {
-        if (sound == null || (entity.isSilent() || isSilenced(entity)) && !allowWhenSilenced) {
+        if (sound == null || entity.isSilent() && !allowWhenSilenced) {
             return;
         }
 
@@ -439,16 +437,6 @@ public final class ClientSoundManager {
             }
         }
         return voices.getLast();
-    }
-
-    private static boolean isSilenced(LivingEntity entity) {
-        if (entity instanceof TiansuluoPinkScarfEntity pinkScarf) {
-            return pinkScarf.state().isSilenced(pinkScarf);
-        }
-        if (entity instanceof TiansuluoBattleFaceEntity battleFace) {
-            return battleFace.state().isSilenced(battleFace);
-        }
-        return false;
     }
 
     /** 单一逻辑环境音池中的一条候选音频。 */

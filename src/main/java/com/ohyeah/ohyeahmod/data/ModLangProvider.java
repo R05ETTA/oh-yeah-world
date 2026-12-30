@@ -1,15 +1,13 @@
 package com.ohyeah.ohyeahmod.data;
 
 import com.ohyeah.ohyeahmod.OhYeah;
-import com.ohyeah.ohyeahmod.registry.ModBlocks;
 import com.ohyeah.ohyeahmod.registry.ModEntityTypes;
 import com.ohyeah.ohyeahmod.registry.ModItems;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
 /**
- * 语言文件生成器 - 自动化翻译系统
- * 确保中英文拥有绝对对等的词条。
+ * 语言文件生成器。
  */
 public abstract class ModLangProvider extends LanguageProvider {
 
@@ -22,9 +20,6 @@ public abstract class ModLangProvider extends LanguageProvider {
         add("advancements." + OhYeah.MODID + "." + id + ".description", description);
     }
 
-    /**
-     * 英文翻译
-     */
     public static class English extends ModLangProvider {
         public English(PackOutput output) {
             super(output, "en_us");
@@ -32,117 +27,64 @@ public abstract class ModLangProvider extends LanguageProvider {
 
         @Override
         protected void addTranslations() {
-            // Entities
-            addEntityType(ModEntityTypes.TIANSULUO_PINK_SCARF, "Tiansuluo Subspecies: Scarf Luo");
-            addEntityType(ModEntityTypes.TIANSULUO_BATTLE_FACE, "Tiansuluo Subspecies: Battle Face");
-            addEntityType(ModEntityTypes.SUXIA, "Suxia");
+            addEntityType(ModEntityTypes.TENSORA, "Tensora");
+            add("entity.ohyeah.tensora.battle_face", "Battle Face");
 
-            // Items
-            addItem(ModItems.TIANSULUO_PINK_SCARF_EGG, "Scarf Luo Luanluan");
-            add(ModItems.TIANSULUO_PINK_SCARF_EGG.get().getDescriptionId() + ".desc", "A special Luanluan of Tiansuluo Subspecies: Scarf Luo.");
-            add(ModItems.TIANSULUO_PINK_SCARF_EGG.get().getDescriptionId() + ".desc_2", "Dropped by adults (1-4). Right-click to spawn one baby.");
-
-            addItem(ModItems.TIANSULUO_BATTLE_FACE_EGG, "Battle Face Luanluan");
-            add(ModItems.TIANSULUO_BATTLE_FACE_EGG.get().getDescriptionId() + ".desc", "A special Luanluan of Tiansuluo Subspecies: Battle Face.");
-            add(ModItems.TIANSULUO_BATTLE_FACE_EGG.get().getDescriptionId() + ".desc_2", "Dropped by adults (1-4). Right-click to spawn one baby.");
-
-            addItem(ModItems.SUXIA_EGG, "Suxia Luanluan");
-            add(ModItems.SUXIA_EGG.get().getDescriptionId() + ".desc", "A special Luanluan of Suxia.");
-            add(ModItems.SUXIA_EGG.get().getDescriptionId() + ".desc_2", "Right-click to spawn a Suxia.");
-
+            addItem(ModItems.TENSORA_SPAWN_EGG, "Tensora Spawn Egg");
+            addItem(ModItems.TENSORA_LUANLUAN, "Luanluan (Living Egg)");
+            addItem(ModItems.TENSORA_SCARF, "Tensora Scarf");
+            addItem(ModItems.TENSORA_CAT_EARS, "Tensora Cat Ears");
+            addItem(ModItems.TENSORA_FOOT_BALL, "Tensora Foot Ball");
             addItem(ModItems.XIAMI_HUHU, "Xiami Huhu");
             addItem(ModItems.CHIPS, "Potato Chips");
-            addItem(ModItems.PINK_SCARF_WARM_SCARF, "Qu-Chang Scarf");
-            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".desc", "Still carrying the warmth of a Scarf Luo.");
-            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".warmth", "Warm Fleece: 75% slower freezing buildup and 50% less freezing damage.");
-            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".wear", "Powder-snow warmth slowly consumes durability.");
-            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".dormant", "The scarf has faded. Repair it with red wool.");
 
-            // Blocks
-            addBlock(ModBlocks.TIANSULUO_PINK_SCARF_LUANLUAN_BLOCK, "Scarf Luo Luanluan Block");
-            addBlock(ModBlocks.TIANSULUO_BATTLE_FACE_LUANLUAN_BLOCK, "Battle Face Luanluan Block");
-
-            // Creative Tab
             add("itemGroup.ohyeah.main", "Oh Yeah! World");
+            add("message.ohyeah.model_credits", "Model credits: Tensora Models v1.0.1 by Infnunu, licensed under CC BY-NC-SA 4.0 (adapted for this mod).");
+            add("key.categories.ohyeah", "Oh Yeah! World");
+            add("key.ohyeah.tensora_ability", "Tensora Riding Ability");
 
-            // Messages - Pink Scarf
-            add("message.ohyeah.tiansuluo_pink_scarf.luanluan_block_carried", "Scarf Luo Tiansuluo is carrying a Luanluan Block and looking for a place to put it...");
-            add("message.ohyeah.tiansuluo_pink_scarf.luanluan_block_placed", "Scarf Luo Tiansuluo placed a Luanluan Block.");
-            add("message.ohyeah.tiansuluo_pink_scarf.luanluan_block_hatch_progress", "Scarf Luo Luanluan hatch progress: Stage %s / %s");
-            add("message.ohyeah.tiansuluo_pink_scarf.luanluan_block_hatched", "Scarf Luo Luanluan hatched! Spawned babies: %s");
-            add("message.ohyeah.tiansuluo_pink_scarf.luanluan_block_broken", "You crushed a Scarf Luo Luanluan Block!");
+            add("subtitles.ohyeah.tensora.ambient_oh_yeah", "Tensora coos happily");
+            add("subtitles.ohyeah.tensora.hurt_ow_ow", "Tensora yelps in pain");
+            add("subtitles.ohyeah.tensora.hurt_bad_human_knock", "Tensora protests being hit");
+            add("subtitles.ohyeah.tensora.death_sleepy", "Tensora drifts off to sleep");
+            add("subtitles.ohyeah.tensora.eat_eat_eat", "Tensora munches happily");
+            add("subtitles.ohyeah.tensora.eat_hungry_baby", "Hungry Tensora begs for food");
+            add("subtitles.ohyeah.tensora.eat_favorite_chips", "Tensora enjoys its favorite chips");
+            add("subtitles.ohyeah.tensora.breed_food_grows", "Tensora celebrates its babies' food");
+            add("subtitles.ohyeah.tensora.grow_up_food_grows", "Little Tensora grows up");
+            add("subtitles.ohyeah.tensora.attack_declare_curse", "Tensora curses and declares battle");
+            add("subtitles.ohyeah.tensora.attack_single_shot", "Tensora attacks sharply");
+            add("subtitles.ohyeah.tensora.attack_end_grunt", "Tensora grunts and ends its attack");
+            add("subtitles.ohyeah.tensora.notice_who_are_you", "Tensora asks who is there");
+            add("subtitles.ohyeah.tensora.notice_lonely", "Lonely Tensora looks for a friend");
+            add("subtitles.ohyeah.tensora.startle_sorry", "Startled Tensora apologizes");
+            add("subtitles.ohyeah.tensora.hatch_oh_yeah", "Tensora hatches with a cheer");
+            add("subtitles.ohyeah.tensora.attack_rapid_burst_shots", "Tensora fires rapid shots");
+            add("subtitles.ohyeah.tensora.startle_cry_sob", "Tensora cries with a sob");
+            add("subtitles.ohyeah.tensora.scarf_ambient", "Scarf Tensora murmurs softly");
+            add("subtitles.ohyeah.tensora.scarf_hurt", "Scarf Tensora cries out");
+            add("subtitles.ohyeah.tensora.scarf_death", "Scarf Tensora collapses");
+            add("subtitles.ohyeah.tensora.scarf_eat", "Scarf Tensora is chewing");
+            add("subtitles.ohyeah.tensora.scarf_breed_success", "Scarf Tensora chirps happily");
+            add("subtitles.ohyeah.tensora.scarf_grow_up", "Little Scarf Tensora grows up");
 
-            // Messages - Battle Face
-            add("message.ohyeah.tiansuluo_battle_face.luanluan_block_carried", "Battle Face Tiansuluo is now carrying a Luanluan Block!");
-            add("message.ohyeah.tiansuluo_battle_face.luanluan_block_placed", "Battle Face Tiansuluo placed a Luanluan Block. Total: %s");
-            add("message.ohyeah.tiansuluo_battle_face.luanluan_block_hatch_progress", "Battle Face Luanluan hatch progress: Stage %s / %s");
-            add("message.ohyeah.tiansuluo_battle_face.luanluan_block_hatched", "Battle Face Luanluan hatched! Spawned: %s");
-            add("message.ohyeah.tiansuluo_battle_face.luanluan_block_broken", "You crushed a Battle Face Luanluan Block!");
-
-            // Subtitles - Tiansuluo (Battle Face)
-            add("subtitles.ohyeah.tiansuluo.ambient", "Battle Face Tiansuluo murmurs softly");
-            add("subtitles.ohyeah.tiansuluo.notice_player", "A Tiansuluo notices a player");
-            add("subtitles.ohyeah.tiansuluo.hurt", "Battle Face Tiansuluo cries out");
-            add("subtitles.ohyeah.tiansuluo.death", "Battle Face Tiansuluo collapses");
-            add("subtitles.ohyeah.tiansuluo.luanluan_block_broken", "Bad human! Tiansuluo's cutest Luanluan! (placeholder voice)");
-            add("subtitles.ohyeah.tiansuluo.eat", "Battle Face Tiansuluo is chewing");
-            add("subtitles.ohyeah.tiansuluo.eat_favorite", "Battle Face Tiansuluo happily chews favorite food");
-            add("subtitles.ohyeah.tiansuluo.breed_success", "Battle Face Tiansuluo chirps happily");
-            add("subtitles.ohyeah.tiansuluo.attack_shot", "Battle Face Tiansuluo pounces!");
-            add("subtitles.ohyeah.tiansuluo.attack_end", "Battle Face Tiansuluo ends pounce");
-            add("subtitles.ohyeah.tiansuluo.attack_declare", "Battle Face Tiansuluo roars for battle");
-            add("subtitles.ohyeah.tiansuluo.grow_up", "Little Battle Face Tiansuluo grows up");
-            add("subtitles.ohyeah.tiansuluo.shear_react", "Battle Face Tiansuluo protests being sheared");
-
-            // Subtitles - Tiansuluo (Pink Scarf)
-            add("subtitles.ohyeah.tiansuluo_ps.ambient", "Scarf Luo Tiansuluo murmurs softly");
-            add("subtitles.ohyeah.tiansuluo_ps.hurt", "Scarf Luo Tiansuluo cries out");
-            add("subtitles.ohyeah.tiansuluo_ps.death", "Scarf Luo Tiansuluo collapses");
-            add("subtitles.ohyeah.tiansuluo_ps.luanluan_block_broken", "Bad human! Tiansuluo's cutest Luanluan! (placeholder voice)");
-            add("subtitles.ohyeah.tiansuluo_ps.eat", "Scarf Luo Tiansuluo is chewing");
-            add("subtitles.ohyeah.tiansuluo_ps.eat_favorite", "Scarf Luo Tiansuluo happily chews favorite food");
-            add("subtitles.ohyeah.tiansuluo_ps.breed_success", "Scarf Luo Tiansuluo chirps happily");
-            add("subtitles.ohyeah.tiansuluo_ps.attack_shot", "Scarf Luo Tiansuluo fires a projectile!");
-            add("subtitles.ohyeah.tiansuluo_ps.attack_end", "Scarf Luo Tiansuluo stops firing");
-            add("subtitles.ohyeah.tiansuluo_ps.attack_declare", "Scarf Luo Tiansuluo prepares to shoot");
-            add("subtitles.ohyeah.tiansuluo_ps.grow_up", "Little Scarf Luo Tiansuluo grows up");
-            add("subtitles.ohyeah.tiansuluo_ps.shear_react", "Scarf Luo Tiansuluo protests being sheared");
-
-            // Subtitles - Suxia
-            add("subtitles.ohyeah.suxia.ambient", "Suxia chirps softly");
-            add("subtitles.ohyeah.suxia.hurt", "Suxia is hurt");
-            add("subtitles.ohyeah.suxia.death", "Suxia dies");
-            add("subtitles.ohyeah.suxia.luanluan_shot", "Suxia fires a Luanluan");
-            add("message.ohyeah.collect_species_complete", "Hello! Oh Yeah! World");
-
-            addAdvancement("root", "Oh Yeah! World", "Meet the creatures of a new little world.");
-            addAdvancement("meet_scarf_luo", "Meet Scarf Luo", "Encounter a Tiansuluo Subspecies: Scarf Luo.");
-            addAdvancement("meet_battle_face", "Meet Battle Face", "Encounter a Tiansuluo Subspecies: Battle Face.");
-            addAdvancement("meet_suxia", "Meet Suxia", "Encounter the quiet aquatic Suxia.");
-            addAdvancement("feed_grow", "Growing Together", "Feed a young Tiansuluo.");
-            addAdvancement("tame_scarf_luo", "A New Companion", "Tame a Scarf Luo.");
-            addAdvancement("ride_scarf_luo", "No Saddle Needed", "Ride an adult Scarf Luo as its owner.");
-            addAdvancement("rider_attack", "Target Acquired", "While riding a Scarf Luo, attack a target and fire a three-shot burst together.");
-            addAdvancement("one_percent_warmth", "One Percent of Warmth", "Pick up Qu-Chang Scarf.");
-            addAdvancement("tame_battle_face", "A Fierce Companion", "Tame a Battle Face.");
-            addAdvancement("owner_combat", "Fight Together", "Let a tamed Tiansuluo join your attack.");
-            addAdvancement("sit_companion", "Sit, Stay, Good Tiansuluo", "Order a tamed Tiansuluo to sit.");
-            addAdvancement("shear", "A Little Wool", "Shear a Tiansuluo.");
-            addAdvancement("smoke_luanluan", "Processed Luanluan", "Process a Tiansuluo Luanluan into Xiami Huhu using a furnace, smoker, or campfire.");
-            addAdvancement("eat_xiami_huhu", "A Little Recovery", "Eat Xiami Huhu.");
-            addAdvancement("restore_voice", "Give Back Its Voice", "Feed a silenced Tiansuluo.");
-            addAdvancement("breed_tiansuluo", "Luanluan Begins", "Breed two tamed Tiansuluo.");
-            addAdvancement("hatch_luanluan", "A New Luanluan", "Hatch a Luanluan Block.");
-            addAdvancement("full_luanluan_nest", "A Full Nest", "Hatch four Luanluan from one block.");
-            addAdvancement("suxia_luanluan_shot", "Incoming Luanluan", "Witness Suxia fire a Luanluan.");
-            addAdvancement("bedside_pair", "A Bedside Surprise", "Wake up to a grown and young Scarf Luo.");
-            addAdvancement("collect_species", "Oh Yeah! World Complete", "Meet all three creatures.");
+            addAdvancement("tensora_root", "New Tensora", "Meet the independent Tensora species.");
+            addAdvancement("tensora_feed_grow", "Growing Together", "Feed a young Tensora.");
+            addAdvancement("tensora_tame", "A New Companion", "Tame a Tensora with its favorite food.");
+            addAdvancement("tensora_breed", "Luanluan Begins", "Breed two tamed Tensora.");
+            addAdvancement("tensora_luanluan_storage", "Living Egg in Hand", "Pick up a Luanluan and store it as an item.");
+            addAdvancement("tensora_scarf_form", "Scarf Form", "Give a Tensora a scarf.");
+            addAdvancement("tensora_bedside_pair", "A Bedside Surprise", "Wake up to a scarf Tensora and a little egg.");
+            addAdvancement("tensora_foot_ball", "Oops, My Foot Ball", "Knock a foot ball off a Tensora.");
+            addAdvancement("tensora_defeat_king", "King Down", "Defeat a wild King Tensora.");
+            addAdvancement("tensora_shear_cat_ears", "Cat Ears Off", "Shear the cat ears off a Tensora.");
+            addAdvancement("tensora_scarf_drop", "Scarf Keepsake", "Take a scarf from a defeated Tensora.");
+            addAdvancement("tensora_ride", "Ride Along", "Ride a tamed adult Tensora.");
+            addAdvancement("tensora_ram_hit", "Ram!", "Land a ram attack while riding.");
+            addAdvancement("tensora_luanluan_hit", "Luanluan Shot", "Hit a target with a launched Luanluan.");
         }
     }
 
-    /**
-     * 中文翻译
-     */
     public static class Chinese extends ModLangProvider {
         public Chinese(PackOutput output) {
             super(output, "zh_cn");
@@ -150,111 +92,61 @@ public abstract class ModLangProvider extends LanguageProvider {
 
         @Override
         protected void addTranslations() {
-            // Entities
-            addEntityType(ModEntityTypes.TIANSULUO_PINK_SCARF, "天素罗亚种_围巾罗");
-            addEntityType(ModEntityTypes.TIANSULUO_BATTLE_FACE, "天素罗亚种_战斗脸");
-            addEntityType(ModEntityTypes.SUXIA, "素虾");
+            addEntityType(ModEntityTypes.TENSORA, "天素罗");
+            add("entity.ohyeah.tensora.battle_face", "战斗脸");
 
-            // Items
-            addItem(ModItems.TIANSULUO_PINK_SCARF_EGG, "栾栾_围巾罗");
-            add(ModItems.TIANSULUO_PINK_SCARF_EGG.get().getDescriptionId() + ".desc", "天素罗亚种_围巾罗的特殊栾栾");
-            add(ModItems.TIANSULUO_PINK_SCARF_EGG.get().getDescriptionId() + ".desc_2", "成年天素罗亚种_围巾罗掉落（1-4个），右键生成一只幼体");
-
-            addItem(ModItems.TIANSULUO_BATTLE_FACE_EGG, "栾栾_战斗脸");
-            add(ModItems.TIANSULUO_BATTLE_FACE_EGG.get().getDescriptionId() + ".desc", "天素罗亚种_战斗脸的特殊栾栾");
-            add(ModItems.TIANSULUO_BATTLE_FACE_EGG.get().getDescriptionId() + ".desc_2", "成年天素罗亚种_战斗脸掉落（1-4个），右键生成一只幼体");
-
-            addItem(ModItems.SUXIA_EGG, "栾栾_素虾");
-            add(ModItems.SUXIA_EGG.get().getDescriptionId() + ".desc", "素虾的特殊栾栾");
-            add(ModItems.SUXIA_EGG.get().getDescriptionId() + ".desc_2", "右键生成一只素虾");
-
+            addItem(ModItems.TENSORA_SPAWN_EGG, "天素罗刷怪蛋");
+            addItem(ModItems.TENSORA_LUANLUAN, "栾栾（活卵）");
+            addItem(ModItems.TENSORA_SCARF, "天素罗围巾");
+            addItem(ModItems.TENSORA_CAT_EARS, "天素罗猫耳");
+            addItem(ModItems.TENSORA_FOOT_BALL, "天素罗脚球");
             addItem(ModItems.XIAMI_HUHU, "虾米糊糊");
             addItem(ModItems.CHIPS, "薯片");
-            addItem(ModItems.PINK_SCARF_WARM_SCARF, "区肠围巾");
-            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".desc", "还保留着围巾罗身上的温暖气息。");
-            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".warmth", "暖绒：冻结积累降低75%，冻结伤害降低50%。");
-            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".wear", "在细雪中持续保暖会缓慢消耗耐久。");
-            add(ModItems.PINK_SCARF_WARM_SCARF.get().getDescriptionId() + ".dormant", "围巾已经褪色，需要用红色羊毛修复。");
 
-            // Blocks
-            addBlock(ModBlocks.TIANSULUO_PINK_SCARF_LUANLUAN_BLOCK, "天素罗亚种_围巾罗栾栾块");
-            addBlock(ModBlocks.TIANSULUO_BATTLE_FACE_LUANLUAN_BLOCK, "天素罗亚种_战斗脸栾栾块");
-
-            // Creative Tab
             add("itemGroup.ohyeah.main", "欧耶世界");
+            add("message.ohyeah.model_credits", "模型出处：天素罗模型库 Tensora Models v1.0.1 · Infnunu · CC BY-NC-SA 4.0（已适配修改）");
+            add("key.categories.ohyeah", "欧耶世界");
+            add("key.ohyeah.tensora_ability", "天素罗骑乘技能");
 
-            // Messages - Pink Scarf
-            add("message.ohyeah.tiansuluo_pink_scarf.luanluan_block_carried", "天素罗亚种_围巾罗已进入带蛋状态，会在自身附近寻找最近的合法位置放置栾栾块");
-            add("message.ohyeah.tiansuluo_pink_scarf.luanluan_block_placed", "天素罗亚种_围巾罗已放置栾栾块");
-            add("message.ohyeah.tiansuluo_pink_scarf.luanluan_block_hatch_progress", "围巾罗栾栾块孵化进度：第 %s / %s 阶段");
-            add("message.ohyeah.tiansuluo_pink_scarf.luanluan_block_hatched", "围巾罗栾栾块已孵化，诞生幼体数量：%s");
-            add("message.ohyeah.tiansuluo_pink_scarf.luanluan_block_broken", "你踩碎了一枚天素罗亚种_围巾罗栾栾块");
+            add("subtitles.ohyeah.tensora.ambient_oh_yeah", "天素罗开心地轻叫");
+            add("subtitles.ohyeah.tensora.hurt_ow_ow", "天素罗痛得直叫");
+            add("subtitles.ohyeah.tensora.hurt_bad_human_knock", "天素罗抗议被敲打");
+            add("subtitles.ohyeah.tensora.death_sleepy", "天素罗睡着了");
+            add("subtitles.ohyeah.tensora.eat_eat_eat", "天素罗开心地吃吃");
+            add("subtitles.ohyeah.tensora.eat_hungry_baby", "饥饿的天素罗讨食");
+            add("subtitles.ohyeah.tensora.eat_favorite_chips", "天素罗享用最爱的薯片");
+            add("subtitles.ohyeah.tensora.breed_food_grows", "天素罗为宝宝的食物欢呼");
+            add("subtitles.ohyeah.tensora.grow_up_food_grows", "小天素罗长大了");
+            add("subtitles.ohyeah.tensora.attack_declare_curse", "天素罗怒骂着发出战斗宣言");
+            add("subtitles.ohyeah.tensora.attack_single_shot", "天素罗发起凌厉攻击");
+            add("subtitles.ohyeah.tensora.attack_end_grunt", "天素罗闷哼着结束攻击");
+            add("subtitles.ohyeah.tensora.notice_who_are_you", "天素罗询问来者是谁");
+            add("subtitles.ohyeah.tensora.notice_lonely", "孤单的天素罗想找个朋友");
+            add("subtitles.ohyeah.tensora.startle_sorry", "受惊的天素罗连忙道歉");
+            add("subtitles.ohyeah.tensora.hatch_oh_yeah", "天素罗欢呼着破壳");
+            add("subtitles.ohyeah.tensora.attack_rapid_burst_shots", "天素罗连发喷射");
+            add("subtitles.ohyeah.tensora.startle_cry_sob", "天素罗吓得哭哭");
+            add("subtitles.ohyeah.tensora.scarf_ambient", "围巾天素罗轻声呢喃");
+            add("subtitles.ohyeah.tensora.scarf_hurt", "围巾天素罗发出痛叫");
+            add("subtitles.ohyeah.tensora.scarf_death", "围巾天素罗瘫软倒下");
+            add("subtitles.ohyeah.tensora.scarf_eat", "围巾天素罗在咀嚼");
+            add("subtitles.ohyeah.tensora.scarf_breed_success", "围巾天素罗发出欢快叫声");
+            add("subtitles.ohyeah.tensora.scarf_grow_up", "小围巾天素罗长大了");
 
-            // Messages - Battle Face
-            add("message.ohyeah.tiansuluo_battle_face.luanluan_block_carried", "天素罗亚种_战斗脸已进入带蛋状态，准备放下栾栾块！");
-            add("message.ohyeah.tiansuluo_battle_face.luanluan_block_placed", "天素罗亚种_战斗脸已放置栾栾块，当前块数：%s");
-            add("message.ohyeah.tiansuluo_battle_face.luanluan_block_hatch_progress", "战斗脸栾栾块孵化进度：第 %s / %s 阶段");
-            add("message.ohyeah.tiansuluo_battle_face.luanluan_block_hatched", "战斗脸栾栾块已孵化，诞生幼体数量：%s");
-            add("message.ohyeah.tiansuluo_battle_face.luanluan_block_broken", "你踩碎了一枚天素罗亚种_战斗脸栾栾块");
-
-            // Subtitles - Tiansuluo (Battle Face)
-            add("subtitles.ohyeah.tiansuluo.ambient", "天素罗亚种_战斗脸轻声呢喃");
-            add("subtitles.ohyeah.tiansuluo.notice_player", "天素罗注意到了玩家");
-            add("subtitles.ohyeah.tiansuluo.hurt", "天素罗亚种_战斗脸发出痛叫");
-            add("subtitles.ohyeah.tiansuluo.death", "天素罗亚种_战斗脸瘫软倒下");
-            add("subtitles.ohyeah.tiansuluo.luanluan_block_broken", "坏人类！天素罗宝宝最可爱的栾栾啊！超拟嘛超拟嘛的");
-            add("subtitles.ohyeah.tiansuluo.eat", "天素罗亚种_战斗脸在咀嚼");
-            add("subtitles.ohyeah.tiansuluo.eat_favorite", "天素罗亚种_战斗脸开心地吃着最爱的食物");
-            add("subtitles.ohyeah.tiansuluo.breed_success", "天素罗亚种_战斗脸发出欢快叫声");
-            add("subtitles.ohyeah.tiansuluo.attack_shot", "天素罗亚种_战斗脸发起了飞扑！");
-            add("subtitles.ohyeah.tiansuluo.attack_end", "天素罗亚种_战斗脸结束了扑击");
-            add("subtitles.ohyeah.tiansuluo.attack_declare", "天素罗亚种_战斗脸发出战斗怒吼");
-            add("subtitles.ohyeah.tiansuluo.grow_up", "小天素罗亚种_战斗脸长大了");
-            add("subtitles.ohyeah.tiansuluo.shear_react", "天素罗亚种_战斗脸抗议剪毛");
-
-            // Subtitles - Tiansuluo (Pink Scarf)
-            add("subtitles.ohyeah.tiansuluo_ps.ambient", "天素罗亚种_围巾罗轻声呢喃");
-            add("subtitles.ohyeah.tiansuluo_ps.hurt", "天素罗亚种_围巾罗发出痛叫");
-            add("subtitles.ohyeah.tiansuluo_ps.death", "天素罗亚种_围巾罗瘫软倒下");
-            add("subtitles.ohyeah.tiansuluo_ps.luanluan_block_broken", "坏人类！天素罗宝宝最可爱的栾栾啊！超拟嘛超拟嘛的");
-            add("subtitles.ohyeah.tiansuluo_ps.eat", "天素罗亚种_围巾罗在咀嚼");
-            add("subtitles.ohyeah.tiansuluo_ps.eat_favorite", "天素罗亚种_围巾罗开心地吃着最爱的食物");
-            add("subtitles.ohyeah.tiansuluo_ps.breed_success", "天素罗亚种_围巾罗发出欢快叫声");
-            add("subtitles.ohyeah.tiansuluo_ps.attack_shot", "天素罗亚种_围巾罗喷射了光波！");
-            add("subtitles.ohyeah.tiansuluo_ps.attack_end", "天素罗亚种_围巾罗停止了射击");
-            add("subtitles.ohyeah.tiansuluo_ps.attack_declare", "天素罗亚种_围巾罗准备发射弹幕");
-            add("subtitles.ohyeah.tiansuluo_ps.grow_up", "小天素罗亚种_围巾罗长大了");
-            add("subtitles.ohyeah.tiansuluo_ps.shear_react", "天素罗亚种_围巾罗抗议剪毛");
-
-            // Subtitles - Suxia
-            add("subtitles.ohyeah.suxia.ambient", "素虾轻轻漫游");
-            add("subtitles.ohyeah.suxia.hurt", "素虾受伤了");
-            add("subtitles.ohyeah.suxia.death", "素虾倒下了");
-            add("subtitles.ohyeah.suxia.luanluan_shot", "素虾从头部发射了栾栾");
-            add("message.ohyeah.collect_species_complete", "你好！欧耶世界");
-
-            addAdvancement("root", "欧耶世界", "认识这个略略的世界里的生物。");
-            addAdvancement("meet_scarf_luo", "遇见围巾罗", "遇见天素罗亚种·围巾罗。");
-            addAdvancement("meet_battle_face", "遇见战斗脸", "遇见天素罗亚种·战斗脸。");
-            addAdvancement("meet_suxia", "遇见素虾", "遇见安静的素虾。");
-            addAdvancement("feed_grow", "一起长大", "喂养一只幼年天素罗。");
-            addAdvancement("tame_scarf_luo", "新的伙伴", "驯服一只围巾罗。");
-            addAdvancement("ride_scarf_luo", "不用鞍也能骑", "作为主人骑乘一只成年围巾罗。");
-            addAdvancement("rider_attack", "准星齐射", "骑乘围巾罗攻击目标，让它一起发射三发投射物。");
-            addAdvancement("one_percent_warmth", "百分之一的温度", "拾取一条区肠围巾。");
-            addAdvancement("tame_battle_face", "勇敢的伙伴", "驯服一只战斗脸。");
-            addAdvancement("owner_combat", "并肩作战", "让已驯服的天素罗加入你的战斗。");
-            addAdvancement("sit_companion", "坐好，别乱跑", "命令一只驯服的天素罗坐下。");
-            addAdvancement("shear", "一点羊毛", "用剪刀剪下天素罗的红羊毛。");
-            addAdvancement("smoke_luanluan", "加工栾栾", "使用熔炉、烟熏炉或营火将天素罗栾栾加工成虾米糊糊。");
-            addAdvancement("eat_xiami_huhu", "恢复一点", "食用虾米糊糊。");
-            addAdvancement("restore_voice", "找回声音", "喂食一只被禁声的天素罗。");
-            addAdvancement("breed_tiansuluo", "栾栾的开始", "让两只已驯服的天素罗繁殖。");
-            addAdvancement("hatch_luanluan", "新的栾栾", "孵化一块栾栾块。");
-            addAdvancement("full_luanluan_nest", "满巢而出", "从一个栾栾块中孵化出 4 只幼体。");
-            addAdvancement("suxia_luanluan_shot", "栾栾来袭", "见证素虾从头部发射栾栾。");
-            addAdvancement("bedside_pair", "床边的新客人", "醒来时发现床边出现一大一小两只围巾罗。");
-            addAdvancement("collect_species", "欧耶世界完成", "遇见全部三种生物。");
+            addAdvancement("tensora_root", "新的天素罗", "遇见独立天素罗物种。");
+            addAdvancement("tensora_feed_grow", "一起长大", "喂养一只幼年天素罗。");
+            addAdvancement("tensora_tame", "新的伙伴", "用最爱食物驯服一只天素罗。");
+            addAdvancement("tensora_breed", "栾栾的开始", "让两只已驯服的天素罗繁殖。");
+            addAdvancement("tensora_luanluan_storage", "掌心活卵", "把栾栾抓取收纳为道具。");
+            addAdvancement("tensora_scarf_form", "围巾形态", "给天素罗装上围巾。");
+            addAdvancement("tensora_bedside_pair", "床边的新客人", "醒来时发现围巾成年天素罗与小小欧耶蛋。");
+            addAdvancement("tensora_foot_ball", "哎呀，脚球", "打掉天素罗的一只脚球。");
+            addAdvancement("tensora_defeat_king", "大王倒下", "击败一只野生的肥肥天素罗大王。");
+            addAdvancement("tensora_shear_cat_ears", "猫耳剪下来", "用剪刀剪下天素罗的猫耳。");
+            addAdvancement("tensora_scarf_drop", "围巾留念", "从倒下的天素罗身上获得围巾。");
+            addAdvancement("tensora_ride", "一起兜风", "骑乘一只已驯服的成年天素罗。");
+            addAdvancement("tensora_ram_hit", "冲撞！", "骑乘时使用冲撞命中目标。");
+            addAdvancement("tensora_luanluan_hit", "栾栾喷射命中", "用栾栾喷射命中目标。");
         }
     }
 }
