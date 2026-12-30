@@ -3,6 +3,8 @@ package com.ohyeah.ohyeahmod.data;
 import com.ohyeah.ohyeahmod.OhYeah;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.data.AdvancementProvider;
@@ -31,10 +33,10 @@ public final class ModDataGenerators {
         generator.addProvider(event.includeClient(), new ModLangProvider.Chinese(output));
 
         // --- Server Side (Data) ---
-        // 1. Tags
-        ModBlockTagsProvider blockTags = new ModBlockTagsProvider(output, lookupProvider, existingFileHelper);
-        generator.addProvider(event.includeServer(), blockTags);
-        generator.addProvider(event.includeServer(), new ModItemTagsProvider(output, lookupProvider, blockTags.contentsGetter(), existingFileHelper));
+        // 1. Tags（没有方块，传递空的方块标签查询）
+        CompletableFuture<TagsProvider.TagLookup<Block>> noBlockTags =
+                CompletableFuture.completedFuture(TagsProvider.TagLookup.empty());
+        generator.addProvider(event.includeServer(), new ModItemTagsProvider(output, lookupProvider, noBlockTags, existingFileHelper));
         generator.addProvider(event.includeServer(), new ModBiomeTagsProvider(output, lookupProvider, existingFileHelper));
         generator.addProvider(event.includeServer(), new AdvancementProvider(output, lookupProvider, existingFileHelper, List.of(new ModAdvancementProvider())));
 

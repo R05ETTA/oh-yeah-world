@@ -46,12 +46,8 @@ authors="r0setta"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Oh Yeah! World adds three creatures to Minecraft: Scarf Luo and Battle Face, two tamable Tiansuluo subspecies with feeding, breeding, egg blocks, shearing, and retaliation behavior; plus Suxia, a simple aquatic creature.
+Oh Yeah! World adds the Tensora species (Luanluan living egg, Egg juvenile, Tensora adult, and wild King boss) with taming, breeding, riding, dash, luanluan burst shots, carried-item attacks, accessories, and custom sounds.
 '''
-
-# The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
-[[mixins]]
-config="${mod_id}.mixins.json"
 
 # The [[accessTransformers]] block allows you to declare where your AT file is.
 # If this block is omitted, a fallback attempt will be made to load an AT from META-INF/accesstransformer.cfg

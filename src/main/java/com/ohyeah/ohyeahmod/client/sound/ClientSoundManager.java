@@ -59,7 +59,6 @@ public final class ClientSoundManager {
     public static final int PRIORITY_ATTACK_SHOT = 94;
     /** 阶段结束事件收尾当前攻击链，但不能覆盖受击反馈。 */
     public static final int PRIORITY_ATTACK_END = 96;
-    public static final int PRIORITY_SHEAR = 97;
     /** 受击反馈始终高于反击过程，仅低于死亡音。 */
     public static final int PRIORITY_HURT = 98;
     public static final int PRIORITY_DEATH = 100;
@@ -94,7 +93,7 @@ public final class ClientSoundManager {
                 !ACTIVE_SOUNDS.containsKey(entry.getKey()) && mc.level.getEntity(entry.getKey()) == null);
     }
 
-    /** 使用单一声音事件构造自然环境音目录，适合战斗脸和素虾。 */
+    /** 使用单一声音事件构造自然环境音目录。 */
     public static void playAmbient(LivingEntity entity, SoundEvent sound) {
         if (sound == null) {
             return;
@@ -283,11 +282,6 @@ public final class ClientSoundManager {
     }
 
 
-
-    public static void stopSound(LivingEntity entity) {
-        Minecraft mc = Minecraft.getInstance();
-        stopPrimarySound(entity, mc);
-    }
 
     /** 清理世界切换或客户端退出时残留的所有物种声音。 */
     public static void stopAll() {

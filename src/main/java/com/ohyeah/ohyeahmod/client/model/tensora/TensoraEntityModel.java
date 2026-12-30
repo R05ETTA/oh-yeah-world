@@ -114,15 +114,6 @@ public final class TensoraEntityModel extends HierarchicalModel<TensoraEntity> {
         return this.bones.get("mouth_hold");
     }
 
-    public float clipDurationTicks(String clip) {
-        TensoraRuntimeModel.ClipData data = this.rig.clips().get(clip);
-        return data == null ? 0.0F : data.duration() * 20.0F;
-    }
-
-    public boolean hasClip(String clip) {
-        return this.rig.clips().containsKey(clip);
-    }
-
     @Override
     public void setupAnim(
             TensoraEntity entity,

@@ -125,9 +125,4 @@ public final class TensoraWildSpawner {
         }
         return true;
     }
-
-    /** 供调试/测试判断某群系是否属于自然生成范围。 */
-    public static boolean isSpawnBiome(Holder<Biome> biome) {
-        return biome.is(SPAWN_BIOME_TAG);
-    }
 }
