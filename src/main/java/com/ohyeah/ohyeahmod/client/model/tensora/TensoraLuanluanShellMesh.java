@@ -122,10 +122,13 @@ public final class TensoraLuanluanShellMesh {
             if (!anyFront) {
                 continue;
             }
-            for (int i = 0; i < 3; i++) {
-                float vx = this.cornerVx[i];
-                float vy = this.cornerVy[i];
-                float vz = this.cornerVz[i];
+            // 实体渲染类型按 QUADS 组织顶点，每个三角形补一个退化顶点凑成四边形，
+            // 否则 3 顶点一组会与相邻面错位、被拼成乱序四边形。
+            for (int i = 0; i < 4; i++) {
+                int corner = i < 3 ? i : 2;
+                float vx = this.cornerVx[corner];
+                float vy = this.cornerVy[corner];
+                float vz = this.cornerVz[corner];
                 float d = Math.max(0.0F, vz);
                 float rim = 1.0F - d;
                 float shine = Math.max(
@@ -146,10 +149,10 @@ public final class TensoraLuanluanShellMesh {
                 this.emit(
                         consumer,
                         pose,
-                        indices[i],
-                        this.cornerNx[i],
-                        this.cornerNy[i],
-                        this.cornerNz[i],
+                        indices[corner],
+                        this.cornerNx[corner],
+                        this.cornerNy[corner],
+                        this.cornerNz[corner],
                         red,
                         green,
                         blue,

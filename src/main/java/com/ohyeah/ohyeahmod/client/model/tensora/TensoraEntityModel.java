@@ -10,8 +10,6 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,8 +37,6 @@ public final class TensoraEntityModel extends HierarchicalModel<TensoraEntity> {
     private final Map<String, ModelPart> bones;
     private final List<ModelPart> allParts;
     private final List<TensoraAnimationController.Play> plays = new ArrayList<>(6);
-    private final Matrix4f scratchMatrix = new Matrix4f();
-    private final Vector3f scratchDir = new Vector3f();
     private final TensoraMeshRenderer meshRenderer;
 
     private TensoraLod.Level lodLevel = TensoraLod.Level.NEAR;
@@ -230,9 +226,8 @@ public final class TensoraEntityModel extends HierarchicalModel<TensoraEntity> {
             );
             return;
         }
-        this.scratchMatrix.set(poseStack.last().pose()).invert();
-        this.scratchDir.set(this.cameraDirX, this.cameraDirY, this.cameraDirZ);
-        this.scratchMatrix.transformDirection(this.scratchDir);
+        // 相机方向由 TensoraMeshRenderer 内部按当前 pose（含 root 变换）统一转到局部空间，
+        // 这里保持世界空间原值，避免二次逆变换导致朝向筛选与法线采样错位。
         this.meshRenderer.render(
                 poseStack,
                 consumer,
@@ -240,9 +235,9 @@ public final class TensoraEntityModel extends HierarchicalModel<TensoraEntity> {
                 packedOverlay,
                 color,
                 this.lodLevel,
-                this.scratchDir.x(),
-                this.scratchDir.y(),
-                this.scratchDir.z()
+                this.cameraDirX,
+                this.cameraDirY,
+                this.cameraDirZ
         );
     }
 
