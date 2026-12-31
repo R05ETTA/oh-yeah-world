@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -785,7 +786,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         this.getEntityData().set(CARRIED_ITEM, stack == null ? ItemStack.EMPTY : stack);
     }
 
-    /** 冲撞（AI/野生）：与 dash 完全独立，仅用 ramTicks/ramHitDone 与 getTarget 目标。 */
+    /** 冲撞（AI/野生）：与 dash 完全独立；参考蜘蛛/狼的单次扑击，以 ramTicks 作为最长滞空窗口。 */
     private void tickRam(ServerLevel level) {
         if (this.ramTicks <= 0) {
             return;
@@ -802,10 +803,13 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
             this.setDeltaMovement(this.getDeltaMovement().scale(0.2D));
             return;
         }
-        this.steerRam(target);
         if (this.ramTouches(target)) {
             this.finishRam(level, target);
-        } else if (this.ramTicks <= 0) {
+            return;
+        }
+        boolean landed = this.ramTicks < TensoraProfile.RAM_DURATION_TICKS - 2 && this.onGround();
+        if (this.ramTicks <= 0 || landed) {
+            this.ramTicks = 0;
             this.setDeltaMovement(this.getDeltaMovement().scale(0.2D));
         }
     }
@@ -817,6 +821,25 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         if (this.blockThrowCooldown > 0) this.blockThrowCooldown--;
         if (this.carryScanCooldown > 0) this.carryScanCooldown--;
         TensoraForm form = this.getForm();
+        if (form == TensoraForm.EGG) {
+            // 欧耶蛋只做受击反击：不主动索敌，也不使用远程/叼物
+            if (this.isOrderedToSit() || this.isVehicle() || this.ramCooldown > 0) {
+                return;
+            }
+            LivingEntity target = this.getTarget();
+            if (target == null || !target.isAlive() || target == this) {
+                return;
+            }
+            double distanceSq = this.distanceToSqr(target);
+            if (distanceSq <= 36.0D
+                    && this.missingFootBalls() == 0
+                    && this.onGround()
+                    && this.hasLineOfSight(target)
+                    && this.startRam(target)) {
+                this.ramCooldown = TensoraProfile.RAM_COOLDOWN_TICKS;
+            }
+            return;
+        }
         if (form != TensoraForm.TENSORA && form != TensoraForm.KING) {
             return;
         }
@@ -864,9 +887,10 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         }
         if (this.ramCooldown <= 0
                 && this.missingFootBalls() == 0
+                && this.onGround()
                 && distanceSq >= 4.0D
-                && distanceSq <= 36.0D) {
-            this.startRam(target);
+                && distanceSq <= 36.0D
+                && this.startRam(target)) {
             this.ramCooldown = TensoraProfile.RAM_COOLDOWN_TICKS;
         }
     }
@@ -1069,7 +1093,8 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
             return;
         }
         ItemStack projectileStack = carried.copyWithCount(1);
-        this.setCarriedItem(ItemStack.EMPTY);
+        int remainingCount = carried.getCount() - 1;
+        this.setCarriedItem(remainingCount > 0 ? carried.copyWithCount(remainingCount) : ItemStack.EMPTY);
         float damage = 2.0F + (projectileStack.getMaxStackSize() == 1 ? 2.0F : 0.5F);
         this.spawnProjectile(level, target, projectileStack, damage);
     }
@@ -1089,6 +1114,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         projectile.setPos(start.x + direction.x * 0.6D, start.y + direction.y * 0.6D, start.z + direction.z * 0.6D);
         projectile.setItem(stack);
         projectile.setDamage(damage);
+        projectile.setDropItemOnHit(true);
         projectile.shoot(direction.x, direction.y + 0.08D, direction.z, 1.6F, 1.0F);
         level.addFreshEntity(projectile);
         this.playOneShot("swipe");
@@ -1130,26 +1156,38 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         return false;
     }
 
-    private void startRam(LivingEntity target) {
-        if (this.missingFootBalls() > 0) {
-            return;
+    /** 参考蜘蛛/狼的单次扑击：起跳时一次性给速度，之后只由物理与碰撞决定轨迹。 */
+    private boolean startRam(LivingEntity target) {
+        if (this.missingFootBalls() > 0 || !this.onGround()) {
+            return false;
         }
         Vec3 delta = new Vec3(target.getX() - this.getX(), 0.0D, target.getZ() - this.getZ());
-        if (delta.lengthSqr() < 0.01D) {
-            return;
+        double distance = Math.sqrt(delta.lengthSqr());
+        if (distance < 0.1D) {
+            return false;
         }
-        delta = delta.normalize();
+        delta = delta.scale(1.0D / distance);
         this.setTarget(target);
         this.getLookControl().setLookAt(target, 30.0F, 30.0F);
         this.getNavigation().stop();
-        double vertical = this.onGround() ? 0.18D : Math.max(this.getDeltaMovement().y, -0.05D);
-        this.setDeltaMovement(delta.x * TensoraProfile.RAM_SPEED, vertical, delta.z * TensoraProfile.RAM_SPEED);
+        double horizontalSpeed = Mth.clamp(
+                distance / TensoraProfile.RAM_LEAP_DISTANCE_FACTOR,
+                TensoraProfile.RAM_LEAP_MIN_HORIZONTAL_SPEED,
+                TensoraProfile.RAM_LEAP_MAX_HORIZONTAL_SPEED
+        );
+        this.setDeltaMovement(
+                delta.x * horizontalSpeed,
+                TensoraProfile.RAM_LEAP_VERTICAL_SPEED,
+                delta.z * horizontalSpeed
+        );
+        this.hasImpulse = true;
         this.ramTicks = TensoraProfile.RAM_DURATION_TICKS;
         this.ramHitDone = false;
         this.getEntityData().set(RAM_TICKS, this.ramTicks);
         this.getEntityData().set(RAM_TARGET_ID, target.getId());
-        this.playOneShot("ram");
+        this.playOneShot(this.getForm() == TensoraForm.EGG ? "startle" : "ram");
         this.level().broadcastEntityEvent(this, TensoraProfile.EVENT_RAM_START);
+        return true;
     }
 
     public boolean isRamming() {
@@ -1166,20 +1204,6 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         if (this.getEntityData().get(RAM_TARGET_ID) != targetId) {
             this.getEntityData().set(RAM_TARGET_ID, targetId);
         }
-    }
-
-    /** 冲撞持续期间每 tick 将速度对准目标方向，避免被 AI 移动覆盖。 */
-    private void steerRam(LivingEntity target) {
-        Vec3 delta = new Vec3(target.getX() - this.getX(), 0.0D, target.getZ() - this.getZ());
-        if (delta.lengthSqr() > 1.0E-4D) {
-            delta = delta.normalize();
-            double vertical = this.onGround()
-                    ? Math.max(this.getDeltaMovement().y, 0.08D)
-                    : this.getDeltaMovement().y;
-            this.setDeltaMovement(delta.x * TensoraProfile.RAM_SPEED, vertical, delta.z * TensoraProfile.RAM_SPEED);
-        }
-        this.getLookControl().setLookAt(target, 30.0F, 30.0F);
-        this.getNavigation().stop();
     }
 
     /** 用碰撞箱扫掠判定命中，避免高速冲撞穿过目标。 */
@@ -1752,17 +1776,12 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
     public boolean doHurtTarget(Entity target) {
         boolean hit = super.doHurtTarget(target);
         if (hit && !this.level().isClientSide) {
-            if (this.getForm() == TensoraForm.KING) {
-                String[] animations = this.isBattleFace()
-                        ? new String[]{"swipe", "ram", "sword_pair"}
-                        : new String[]{"ram", "sword_pair", "axe_slam"};
-                this.playOneShot(animations[this.random.nextInt(animations.length)]);
-                this.level().broadcastEntityEvent(this, TensoraProfile.EVENT_ATTACK_SINGLE_SHOT);
-            } else if (this.getForm() == TensoraForm.TENSORA) {
-                this.playOneShot("swipe");
+            TensoraForm form = this.getForm();
+            if (form == TensoraForm.TENSORA || form == TensoraForm.KING) {
+                this.playOneShot(this.selectMeleeAttackAnimation(form));
                 this.level().broadcastEntityEvent(this, TensoraProfile.EVENT_ATTACK_SINGLE_SHOT);
             }
-            if ((this.getForm() == TensoraForm.TENSORA || this.getForm() == TensoraForm.KING)
+            if ((form == TensoraForm.TENSORA || form == TensoraForm.KING)
                     && this.hasCarriedObject()) {
                 ItemStack carried = this.getCarriedItem();
                 float bonus = 2.0F + (carried.getMaxStackSize() == 1 ? 2.0F : 0.0F);
@@ -1770,11 +1789,27 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
                     living.invulnerableTime = 0;
                 }
                 target.hurt(this.damageSources().mobAttack(this), bonus);
-                ItemStack remaining = carried.copyWithCount(carried.getCount() - 1);
-                this.setCarriedItem(remaining.isEmpty() ? ItemStack.EMPTY : remaining);
+                // 近战只享受叼物加成，不消耗叼着的物品
             }
         }
         return hit;
+    }
+
+    /** 叼着剑/斧时优先做对应武器动画；未叼武器时用啃咬或撞击。 */
+    private String selectMeleeAttackAnimation(TensoraForm form) {
+        ItemStack carried = this.getCarriedItem();
+        if (!carried.isEmpty()) {
+            if (carried.is(ItemTags.SWORDS)) {
+                return "sword_pair";
+            }
+            if (carried.is(ItemTags.AXES)) {
+                return "axe_slam";
+            }
+        }
+        if (form == TensoraForm.KING) {
+            return this.random.nextBoolean() ? "ram" : "swipe";
+        }
+        return "swipe";
     }
 
     @Override

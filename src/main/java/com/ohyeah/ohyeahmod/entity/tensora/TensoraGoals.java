@@ -84,6 +84,7 @@ public final class TensoraGoals {
             TensoraForm form = this.tensora.getForm();
             boolean allowed = !this.tensora.isOrderedToSit()
                     && !this.tensora.isRamming()
+                    && !(form == TensoraForm.EGG && this.tensora.getTarget() != null)
                     && (form == TensoraForm.EGG
                     || (form == TensoraForm.TENSORA && !this.tensora.isTame()));
             return allowed && super.canUse();
@@ -148,7 +149,7 @@ public final class TensoraGoals {
         @Override
         public boolean canUse() {
             TensoraForm form = this.tensora.getForm();
-            return (form == TensoraForm.TENSORA || form == TensoraForm.KING)
+            return (form == TensoraForm.TENSORA || form == TensoraForm.KING || form == TensoraForm.EGG)
                     && !this.tensora.isVehicle()
                     && super.canUse();
         }

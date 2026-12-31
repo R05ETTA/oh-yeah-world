@@ -383,7 +383,26 @@ public final class TensoraLifecycleGameTests {
         float before = victim.getHealth();
         helper.assertTrue(adult.doHurtTarget(victim), "carried object melee hit lands");
         helper.assertTrue(before - victim.getHealth() >= 5.0F, "carried object adds damage");
-        helper.assertTrue(adult.getCarriedItem().isEmpty(), "carried object consumed by hit");
+        helper.assertTrue(adult.getCarriedItem().is(Blocks.STONE.asItem()), "carried object kept after melee hit");
+        helper.assertValueEqual(adult.getCarriedItem().getCount(), 1, "carried object count unchanged");
+
+        adult.setCarriedItem(new ItemStack(Items.IRON_SWORD));
+        victim.setHealth(victim.getMaxHealth());
+        victim.invulnerableTime = 0;
+        helper.assertTrue(adult.doHurtTarget(victim), "sword melee hit lands");
+        helper.assertValueEqual(adult.getOneShotAnimation(), "sword_pair", "sword uses sword_pair animation");
+
+        adult.setCarriedItem(new ItemStack(Items.IRON_AXE));
+        victim.setHealth(victim.getMaxHealth());
+        victim.invulnerableTime = 0;
+        helper.assertTrue(adult.doHurtTarget(victim), "axe melee hit lands");
+        helper.assertValueEqual(adult.getOneShotAnimation(), "axe_slam", "axe uses axe_slam animation");
+
+        adult.setCarriedItem(ItemStack.EMPTY);
+        victim.setHealth(victim.getMaxHealth());
+        victim.invulnerableTime = 0;
+        helper.assertTrue(adult.doHurtTarget(victim), "unarmed melee hit lands");
+        helper.assertValueEqual(adult.getOneShotAnimation(), "swipe", "unarmed melee uses swipe animation");
         helper.succeed();
     }
 

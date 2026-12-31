@@ -87,17 +87,18 @@ assets/ohyeah/tensora/runtime/rc2/
 | 用脚球物品右键天素罗 | 装回缺失的脚球 |
 | 拴绳 / 命名牌 | 原版牵引与命名行为可用 |
 | 食物右键 KING、其他交互 | 不生效 |
+| 欧耶蛋受到攻击 | 只对攻击者反击：靠近后短距离扑击撞回（不主动索敌） |
 
 #### 战斗系统
 
-- **冲撞**：成年 `TENSORA` 与 `KING` 对中距离目标（约 2–6 格）发起冲撞，播放 `ram` 动画；冲撞期间其它移动类 AI 暂停、每 tick 将水平速度对准目标并保持 0.95 格/tick，命中用碰撞箱扫掠判定，造成 1.15 倍攻击伤害并击退后停下；冷却 80 tick。
+- **冲撞**：`EGG` / `TENSORA` / `KING` 均可冲撞，参考原版蜘蛛/狼的单次扑击（`LeapAtTargetGoal` 思路）：仅在着地时朝目标一次性给出弹道初速（水平初速按距离缩放、垂直初速 0.4），之后不再逐 tick 转向；最长 12 tick，命中、落地或超时即结束。命中用碰撞箱扫掠判定，造成 1.15 倍攻击伤害并击退；`TENSORA` / `KING` 对 2–6 格目标冷却 80 tick，欧耶蛋只在受击后反击攻击者（不主动索敌，冷却 80 tick）。脚球不完整时无法冲撞。
 - **骑乘 dash（独立于冲撞）**：持续 8 tick、速度衰减（初速 1.845 格/tick）、总位移约 10 格；dash 期间屏幕四周显示径向速度线；独立状态与同步字段（`DASH_TICKS` / `DASH_TARGET_ID` / `DASH_DIR_X/Z`），不共用冲撞状态。充能上限 3 格、每 30 tick 自动恢复 1 格；无充能时消耗 1 发栾栾弹药强行 dash 并将充能补满（1 发栾栾≈可换算成多次 dash）。自动锁定前方怪物或野生 KING，否则沿准星水平方向；撞击任意非友方生物造成 1.15 倍攻击伤害并击退，命中即停。HUD 在栾栾弹药图标下方显示 dash 条。
 - **骑乘按键边界**：R 只触发栾栾喷射、V 只触发 dash，两者不会互相降级或混用；鼠标左右键不绑定骑乘技能。骑乘时坐骑不自动索敌、不近战、不闲逛，上马会清除当前目标并停止导航。
 - **栾栾喷射**：仅成年 `TENSORA` 与 `KING` 可用；弹匣 18 发，未满时每 10 tick 恢复 1 发；每次喷射 3 连发（间隔 4 tick、喷射间隔 25 tick），从身体下方（贴地下腹）以高抛抛物线砸向准星处敌人（无目标时砸准星落点），弹体带轻度锁定追踪修正（每 tick 转向 8%，最多 100 tick），不消耗栾栾实体/道具；骑乘时在跳跃条上方、玩家血量行左侧用 6 个栾栾贴图显示弹匣与恢复进度。
 - **用物体攻击**：
-  - 叼起附近掉落物（`carry` 动画 + `mouth_hold` 挂点显示），近战命中时附加伤害并消耗 1 个叼着的物体；
-  - 叼着物体面对较远目标时会将物体作为投掷物射出；
-  - 无叼物时可在 `mobGriefing` 允许下抓起附近可破坏方块投掷（冷却 100 tick）。
+  - 叼起附近掉落物（`carry` 动画 + `mouth_hold` 挂点显示），近战命中时附加伤害但**不消耗**叼着的物体；
+  - 叼着物体面对较远目标时会将 1 个物体作为投掷物射出，投掷物命中或落地时在该位置掉落对应物品；
+  - 无叼物时可在 `mobGriefing` 允许下抓起附近可破坏方块投掷（冷却 100 tick），方块投掷物同样会在命中/落地位置掉落。
 
 ### 物品与掉落
 
@@ -160,6 +161,7 @@ assets/ohyeah/tensora/runtime/rc2/
 - 成年 / 强壮：`idle`、`walk`、`sit`、`sit_down`、`stand_up`、`lay`、`nibble`、`delight`、`carry`、`swipe`、`rock_40`；强壮额外有 `ram`、`sword_pair`、`axe_slam`。
 - 欧耶蛋：`idle_bm`、`move_bm`、`idle_bn`、`move_bn`、`idle_bo`、`move_bo`、`blink_once`、`blink_pair`、`blink_idle`、`sit`、`sit_down`、`stand_up`、`hurt`、`hurt_sit`、`startle`、`soothe`、`soothe_sit`、`lay`、`rock`。
 - 一次性动作以 `TensoraOneShot` 触发，首尾有淡入淡出并按权重叠加在循环动作上；动作映射：坐下/起身 `sit_down`/`stand_up`，坐姿受击 `hurt_sit`，坐姿安抚 `soothe_sit`，蛋变体待机/移动 `idle_bn`/`idle_bo` + `move_bn`/`move_bo`，喂最爱食物 `delight`，栾栾移动叠加 `rock`。
+- 近战攻击动画按叼物选择：叼着剑（`ItemTags.SWORDS`）时用 `sword_pair`，叼着斧（`ItemTags.AXES`）时用 `axe_slam`；未叼武器时 `TENSORA` 用 `swipe`，`KING` 在 `swipe` / `ram` 中随机。
 - 幼年眨眼：`blink_once` / `blink_pair` 随机触发，`blink_idle` 以 12 秒为周期自动播放，相位按实体 ID 错开。
 - 插值：`linear:true` 用线性，`linear:false` 用 smoothstep 近似。
 

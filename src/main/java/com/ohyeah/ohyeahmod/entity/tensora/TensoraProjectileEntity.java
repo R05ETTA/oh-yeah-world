@@ -30,6 +30,8 @@ public class TensoraProjectileEntity extends ThrowableItemProjectile {
     private static final EntityDataAccessor<Integer> LOCK_TARGET =
             SynchedEntityData.defineId(TensoraProjectileEntity.class, EntityDataSerializers.INT);
     private float damage = 2.0F;
+    /** 叼物/方块投掷物命中或落地时，是否把携带的物品掉在攻击点。 */
+    private boolean dropItemOnHit;
 
     public TensoraProjectileEntity(EntityType<? extends TensoraProjectileEntity> type, Level level) {
         super(type, level);
@@ -108,6 +110,10 @@ public class TensoraProjectileEntity extends ThrowableItemProjectile {
         this.damage = Math.max(0.0F, damage);
     }
 
+    public void setDropItemOnHit(boolean dropItemOnHit) {
+        this.dropItemOnHit = dropItemOnHit;
+    }
+
     @Override
     public void handleEntityEvent(byte status) {
         if (status == 3) {
@@ -142,6 +148,12 @@ public class TensoraProjectileEntity extends ThrowableItemProjectile {
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (!this.level().isClientSide) {
+            if (this.dropItemOnHit) {
+                ItemStack drop = this.getItem();
+                if (!drop.isEmpty()) {
+                    this.spawnAtLocation(drop.copy());
+                }
+            }
             this.level().playSound(
                     null,
                     this.getX(),

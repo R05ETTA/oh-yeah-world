@@ -86,8 +86,11 @@ public final class TensoraProfile {
     public static final int DASH_MAX_CHARGES = 3;
     public static final int DASH_RECHARGE_TICKS = 30;
     public static final int DASH_TRIGGER_COOLDOWN_TICKS = 12;
-    /** 冲撞每 tick 的水平推进速度（格/tick）。 */
-    public static final double RAM_SPEED = 0.95D;
+    /** 冲撞参考原版 LeapAtTargetGoal：起跳时一次性给速度，不再逐 tick 转向。 */
+    public static final double RAM_LEAP_VERTICAL_SPEED = 0.4D;
+    public static final double RAM_LEAP_MIN_HORIZONTAL_SPEED = 0.35D;
+    public static final double RAM_LEAP_MAX_HORIZONTAL_SPEED = 0.95D;
+    public static final double RAM_LEAP_DISTANCE_FACTOR = 7.0D;
     /** 冲撞命中的额外包围盒余量。 */
     public static final double RAM_HIT_MARGIN = 0.35D;
     /** 栾栾喷射每轮连发数量、间隔与喷射间隔（弹匣恢复需时间）。 */
