@@ -3,13 +3,17 @@ package com.ohyeah.ohyeahmod;
 import com.ohyeah.ohyeahmod.client.ClientEntityRenderers;
 import com.ohyeah.ohyeahmod.client.TensoraClientKeys;
 import com.ohyeah.ohyeahmod.client.TensoraRidingHud;
+import com.ohyeah.ohyeahmod.client.TensoraVoiceBubbleRenderer;
+import com.ohyeah.ohyeahmod.client.model.tensora.TensoraLod;
+import com.ohyeah.ohyeahmod.client.model.tensora.TensoraRuntimeModel;
+import com.ohyeah.ohyeahmod.client.sound.TensoraClientFeedback;
+import com.ohyeah.ohyeahmod.entity.tensora.TensoraEntity;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
@@ -19,17 +23,30 @@ import net.neoforged.neoforge.common.NeoForge;
 public class OhYeahClient {
 
     public OhYeahClient(IEventBus modEventBus, ModContainer container) {
-        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-        modEventBus.addListener(this::onClientSetup);
+        TensoraClientHooks.setHandler(new TensoraClientHooks.Handler() {
+            @Override
+            public void tickClient(TensoraEntity entity) {
+                TensoraClientFeedback.tickClient(entity);
+            }
+
+            @Override
+            public void handleEntityEvent(TensoraEntity entity, byte status) {
+                TensoraClientFeedback.handleClientEntityEvent(entity, status);
+            }
+        });
+        modEventBus.addListener(OhYeahClient::registerReloadListeners);
         modEventBus.addListener(ClientEntityRenderers::onRegisterLayerDefinitions);
         modEventBus.addListener(ClientEntityRenderers::onRegisterRenderers);
         modEventBus.addListener(TensoraClientKeys::registerKeyMappings);
         modEventBus.addListener(TensoraRidingHud::registerLayers);
         NeoForge.EVENT_BUS.addListener(TensoraClientKeys::onClientTick);
+        NeoForge.EVENT_BUS.addListener(TensoraVoiceBubbleRenderer::onRenderLevelStage);
     }
 
-    private void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
+    private static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener) resourceManager -> {
+            TensoraRuntimeModel.reload(resourceManager);
+            TensoraLod.reload(resourceManager);
         });
     }
 }

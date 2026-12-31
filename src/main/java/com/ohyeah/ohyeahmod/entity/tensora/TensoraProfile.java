@@ -47,6 +47,8 @@ public final class TensoraProfile {
     // 生命周期
     public static final int LUANLUAN_HATCH_TICKS = 2400;
     public static final float TAME_CHANCE = 0.33F;
+    /** 被最爱食物吸引时的发现语音冷却。 */
+    public static final int TEMPT_VOICE_COOLDOWN_TICKS = 200;
     public static final float FEED_HEAL_AMOUNT = 4.0F;
     public static final int LIKED_FOOD_GROWTH_SECONDS = 300;
 
@@ -118,6 +120,12 @@ public final class TensoraProfile {
     public static final byte EVENT_DEATH = -71;
     public static final byte EVENT_STARTLE = -70;
     public static final byte EVENT_HATCH = -69;
+    public static final byte EVENT_TAME_SUCCESS = -68;
+    public static final byte EVENT_DASH_START = -67;
+    public static final byte EVENT_RAM_START = -66;
+    public static final byte EVENT_SIT = -65;
+    public static final byte EVENT_STAND_UP = -64;
+    public static final byte EVENT_TEMPTED = -63;
 
     private TensoraProfile() {
     }

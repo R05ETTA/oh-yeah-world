@@ -34,6 +34,8 @@ public final class ModSoundEvents {
     public static final DeferredHolder<SoundEvent, SoundEvent> TENSORA_HATCH_OH_YEAH = register("tensora.hatch_oh_yeah");
     public static final DeferredHolder<SoundEvent, SoundEvent> TENSORA_ATTACK_RAPID_BURST_SHOTS = register("tensora.attack_rapid_burst_shots");
     public static final DeferredHolder<SoundEvent, SoundEvent> TENSORA_STARTLE_CRY_SOB = register("tensora.startle_cry_sob");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TENSORA_DASH_START = register("tensora.dash_start");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TENSORA_SIT_DOWN = register("tensora.sit_down");
 
     // --- Independent Tensora: Scarf Luo voices (only when hasScarf()) ---
     public static final List<DeferredHolder<SoundEvent, SoundEvent>> TENSORA_SCARF_AMBIENT_VARIANTS =
@@ -77,6 +79,12 @@ public final class ModSoundEvents {
             register("tensora.scarf_" + TensoraScarfSounds.BREED_ALL_MY_BABIES);
     public static final DeferredHolder<SoundEvent, SoundEvent> TENSORA_SCARF_GROW_UP_WAKING_UP =
             register("tensora.scarf_" + TensoraScarfSounds.GROW_UP_WAKING_UP);
+    public static final DeferredHolder<SoundEvent, SoundEvent> TENSORA_SCARF_NOTICE_WHO_ARE_YOU =
+            register("tensora.scarf_" + TensoraScarfSounds.NOTICE_WHO_ARE_YOU);
+    public static final DeferredHolder<SoundEvent, SoundEvent> TENSORA_SCARF_EAT_FAVORITE_CAKE =
+            register("tensora.scarf_" + TensoraScarfSounds.EAT_FAVORITE_CAKE);
+    public static final DeferredHolder<SoundEvent, SoundEvent> TENSORA_SCARF_TAME_THANKS_FOR_CAKE =
+            register("tensora.scarf_" + TensoraScarfSounds.TAME_THANKS_FOR_CAKE);
 
     private ModSoundEvents() {
     }

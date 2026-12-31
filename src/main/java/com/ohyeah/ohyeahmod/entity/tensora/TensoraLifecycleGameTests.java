@@ -1,10 +1,10 @@
 package com.ohyeah.ohyeahmod.entity.tensora;
 
 import com.ohyeah.ohyeahmod.OhYeah;
+import com.ohyeah.ohyeahmod.registry.ModDataComponents;
 import com.ohyeah.ohyeahmod.registry.ModEntityTypes;
 import com.ohyeah.ohyeahmod.registry.ModItems;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.AgeableMob;
@@ -519,8 +519,8 @@ public final class TensoraLifecycleGameTests {
             }
         }
         helper.assertFalse(captured.isEmpty(), "luanluan item stored in player inventory");
-        var customData = captured.get(DataComponents.CUSTOM_DATA);
-        helper.assertTrue(customData != null && customData.copyTag().getInt(TensoraNbt.HATCH_TIMER) == 1234, "hatch timer stored in item");
+        CompoundTag storedData = captured.get(ModDataComponents.LUANLUAN_ENTITY.get());
+        helper.assertTrue(storedData != null && storedData.getInt(TensoraNbt.HATCH_TIMER) == 1234, "hatch timer stored in item");
         var result = captured.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(result.getResult() == InteractionResult.SUCCESS, "luanluan item releases entity");
         AABB area = new AABB(helper.absolutePos(new BlockPos(0, 0, 0))).inflate(16.0D);

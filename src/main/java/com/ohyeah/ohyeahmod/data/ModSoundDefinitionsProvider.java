@@ -36,6 +36,8 @@ public final class ModSoundDefinitionsProvider extends SoundDefinitionsProvider 
         add(ModSoundEvents.TENSORA_HATCH_OH_YEAH, definition().subtitle("subtitles.ohyeah.tensora.hatch_oh_yeah").with(sound("ohyeah:entity/tensora/hatch_oh_yeah")));
         add(ModSoundEvents.TENSORA_ATTACK_RAPID_BURST_SHOTS, definition().subtitle("subtitles.ohyeah.tensora.attack_rapid_burst_shots").with(sound("ohyeah:entity/tensora/attack_rapid_burst_shots")));
         add(ModSoundEvents.TENSORA_STARTLE_CRY_SOB, definition().subtitle("subtitles.ohyeah.tensora.startle_cry_sob").with(sound("ohyeah:entity/tensora/startle_cry_sob")));
+        add(ModSoundEvents.TENSORA_DASH_START, definition().subtitle("subtitles.ohyeah.tensora.dash_start").with(sound("ohyeah:entity/tensora/dash_start")));
+        add(ModSoundEvents.TENSORA_SIT_DOWN, definition().subtitle("subtitles.ohyeah.tensora.sit_down").with(sound("ohyeah:entity/tensora/sit_down")));
 
         // --- Independent Tensora: Scarf Luo voices ---
         for (int index = 0; index < ModSoundEvents.TENSORA_SCARF_AMBIENT_VARIANTS.size(); index++) {
@@ -60,6 +62,9 @@ public final class ModSoundDefinitionsProvider extends SoundDefinitionsProvider 
         add(ModSoundEvents.TENSORA_SCARF_EAT_NANANA_YUMMY, definition().subtitle("subtitles.ohyeah.tensora.scarf_eat").with(sound(scarfSound(TensoraScarfSounds.EAT_NANANA_YUMMY))));
         add(ModSoundEvents.TENSORA_SCARF_BREED_ALL_MY_BABIES, definition().subtitle("subtitles.ohyeah.tensora.scarf_breed_success").with(sound(scarfSound(TensoraScarfSounds.BREED_ALL_MY_BABIES))));
         add(ModSoundEvents.TENSORA_SCARF_GROW_UP_WAKING_UP, definition().subtitle("subtitles.ohyeah.tensora.scarf_grow_up").with(sound(scarfSound(TensoraScarfSounds.GROW_UP_WAKING_UP))));
+        add(ModSoundEvents.TENSORA_SCARF_NOTICE_WHO_ARE_YOU, definition().subtitle("subtitles.ohyeah.tensora.scarf_notice").with(sound(scarfSound(TensoraScarfSounds.NOTICE_WHO_ARE_YOU))));
+        add(ModSoundEvents.TENSORA_SCARF_EAT_FAVORITE_CAKE, definition().subtitle("subtitles.ohyeah.tensora.scarf_eat_favorite").with(sound(scarfSound(TensoraScarfSounds.EAT_FAVORITE_CAKE))));
+        add(ModSoundEvents.TENSORA_SCARF_TAME_THANKS_FOR_CAKE, definition().subtitle("subtitles.ohyeah.tensora.scarf_tame").with(sound(scarfSound(TensoraScarfSounds.TAME_THANKS_FOR_CAKE))));
     }
 
     private static String scarfSound(String contentKey) {

@@ -30,8 +30,11 @@ public final class TensoraScarfSounds {
     public static final String HURT_BELLY_ACHE = "hurt_belly_ache";
     public static final String DEATH_BAD_HUMAN_LEFT = "death_bad_human_left";
     public static final String EAT_NANANA_YUMMY = "eat_nanana_yummy";
+    public static final String EAT_FAVORITE_CAKE = "eat_favorite_cake";
     public static final String BREED_ALL_MY_BABIES = "breed_all_my_babies";
     public static final String GROW_UP_WAKING_UP = "grow_up_waking_up";
+    public static final String NOTICE_WHO_ARE_YOU = "notice_who_are_you";
+    public static final String TAME_THANKS_FOR_CAKE = "tame_thanks_for_cake";
 
     public static final List<AmbientVoice> AMBIENT = List.of(
             new AmbientVoice("ambient_like_like_like", "喜欢喜欢喜欢.ogg", 1.920D),

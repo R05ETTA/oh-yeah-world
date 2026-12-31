@@ -58,7 +58,7 @@ public final class TensoraAnimationController {
                 continue;
             }
             float time = play.time();
-            boolean ambientLoop = "lay".equals(play.clip()) || "nibble".equals(play.clip());
+            boolean ambientLoop = "lay".equals(play.clip()) || "nibble".equals(play.clip()) || "rock".equals(play.clip());
             if (clip.loop() || ambientLoop) {
                 time = time % clip.duration();
                 if (time < 0.0F) {

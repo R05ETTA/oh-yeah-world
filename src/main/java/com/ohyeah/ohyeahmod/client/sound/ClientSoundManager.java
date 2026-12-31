@@ -1,5 +1,6 @@
 package com.ohyeah.ohyeahmod.client.sound;
 
+import com.ohyeah.ohyeahmod.client.TensoraVoiceBubbleManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -33,7 +34,9 @@ public final class ClientSoundManager {
     private static final Map<Integer, ActiveSound> ACTIVE_SOUNDS = new HashMap<>();
     private static final Map<Integer, VoiceState> VOICE_STATES = new HashMap<>();
     private static final Map<ResourceLocation, AmbientCatalog> SINGLE_AMBIENT_CATALOGS = new HashMap<>();
+    private static final Map<ResourceLocation, Long> VOICE_REST_UNTIL = new HashMap<>();
 
+    private static final double MAX_VOICE_DISTANCE_SQR = 32.0D * 32.0D;
     private static final int AMBIENT_CHECK_INTERVAL_TICKS = 10;
     private static final double LOCAL_AMBIENT_RADIUS_SQUARED = 16.0D * 16.0D;
     private static final int INITIAL_AMBIENT_DELAY_MIN = 100;
@@ -42,6 +45,8 @@ public final class ClientSoundManager {
     private static final int BLOCKED_AMBIENT_DELAY_MAX = 180;
     private static final int AMBIENT_REST_MIN = 360;
     private static final int AMBIENT_REST_MAX = 900;
+    /** 同一条具体语音播放后的休息时间，避免同一句反复出现。 */
+    private static final int AMBIENT_VOICE_REST_TICKS = 600;
     private static final int ACTION_REST_MIN = 160;
     private static final int ACTION_REST_MAX = 400;
     private static final int LOCAL_RECENT_MEMORY_TICKS = 1200;
@@ -49,13 +54,18 @@ public final class ClientSoundManager {
 
     /** 所有自定义声音共用同一套优先级；同级声音默认不会互相打断。 */
     public static final int PRIORITY_AMBIENT = 10;
+    public static final int PRIORITY_POSE = 20;
     public static final int PRIORITY_GROW_UP = 40;
     public static final int PRIORITY_NOTICE_PLAYER = 45;
+    /** 发现食物跟随优先于首次见面招呼，避免同 tick 被 notice 抢占。 */
+    public static final int PRIORITY_TEMPTED = 50;
     public static final int PRIORITY_EAT = 60;
     public static final int PRIORITY_EAT_FAVORITE = 65;
     public static final int PRIORITY_BREED_SUCCESS = 70;
+    public static final int PRIORITY_TAME_SUCCESS = 75;
     /** 宣言音只作为蓄力提示，允许被发射音、受击音和收尾音打断。 */
     public static final int PRIORITY_ATTACK_DECLARE = 90;
+    public static final int PRIORITY_DASH_START = 90;
     public static final int PRIORITY_ATTACK_SHOT = 94;
     /** 阶段结束事件收尾当前攻击链，但不能覆盖受击反馈。 */
     public static final int PRIORITY_ATTACK_END = 96;
@@ -116,6 +126,9 @@ public final class ClientSoundManager {
         if (mc.level == null || catalog == null || catalog.voices().isEmpty()) {
             return;
         }
+        if (!withinVoiceRange(entity, mc)) {
+            return;
+        }
 
         long gameTime = mc.level.getGameTime();
         VoiceState state = stateFor(entity, gameTime);
@@ -143,7 +156,7 @@ public final class ClientSoundManager {
         }
 
         String nearbyRecent = findNearbyRecentAmbient(entity, catalog.id(), gameTime, mc);
-        AmbientVoice selected = selectAmbientVoice(catalog, state, nearbyRecent);
+        AmbientVoice selected = selectAmbientVoice(catalog, state, nearbyRecent, gameTime);
         if (selected == null) {
             state.deferAmbient(gameTime);
             return;
@@ -168,6 +181,8 @@ public final class ClientSoundManager {
         state.rememberAmbient(catalog.id(), selected.repeatKey(), gameTime);
         state.nextAmbientTick = Long.MAX_VALUE;
         mc.getSoundManager().play(instance);
+        VOICE_REST_UNTIL.put(selected.sound().getLocation(), gameTime + AMBIENT_VOICE_REST_TICKS);
+        TensoraVoiceBubbleManager.onVoicePlayed(entity, selected.sound());
     }
 
 
@@ -203,7 +218,7 @@ public final class ClientSoundManager {
         }
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) {
+        if (mc.level == null || !withinVoiceRange(entity, mc)) {
             return;
         }
 
@@ -231,6 +246,7 @@ public final class ClientSoundManager {
         ));
         state.nextAmbientTick = Long.MAX_VALUE;
         mc.getSoundManager().play(instance);
+        TensoraVoiceBubbleManager.onVoicePlayed(entity, sound);
     }
 
     /**
@@ -249,7 +265,7 @@ public final class ClientSoundManager {
         }
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) {
+        if (mc.level == null || !withinVoiceRange(entity, mc)) {
             return;
         }
 
@@ -279,6 +295,7 @@ public final class ClientSoundManager {
         ));
         state.nextAmbientTick = Long.MAX_VALUE;
         mc.getSoundManager().play(instance);
+        TensoraVoiceBubbleManager.onVoicePlayed(entity, sound);
     }
 
 
@@ -292,6 +309,8 @@ public final class ClientSoundManager {
         ACTIVE_SOUNDS.clear();
         VOICE_STATES.clear();
         SINGLE_AMBIENT_CATALOGS.clear();
+        VOICE_REST_UNTIL.clear();
+        TensoraVoiceBubbleManager.clear();
     }
 
     private static void stopPrimarySound(LivingEntity entity, Minecraft mc) {
@@ -337,6 +356,11 @@ public final class ClientSoundManager {
         return true;
     }
 
+
+    /** 超过 32 格的实体语音不播放，也不生成气泡。 */
+    private static boolean withinVoiceRange(LivingEntity entity, Minecraft mc) {
+        return mc.player != null && mc.player.distanceToSqr(entity) <= MAX_VOICE_DISTANCE_SQR;
+    }
 
     private static VoiceState stateFor(LivingEntity entity, long gameTime) {
         VoiceState state = VOICE_STATES.get(entity.getId());
@@ -392,23 +416,33 @@ public final class ClientSoundManager {
     private static AmbientVoice selectAmbientVoice(
             AmbientCatalog catalog,
             VoiceState state,
-            String nearbyRecent
+            String nearbyRecent,
+            long gameTime
     ) {
-        AmbientVoice selected = weightedSelect(catalog.voices(), state, nearbyRecent, true);
+        AmbientVoice selected = weightedSelect(catalog.voices(), state, nearbyRecent, true, gameTime);
         if (selected == null) {
-            selected = weightedSelect(catalog.voices(), state, nearbyRecent, false);
+            selected = weightedSelect(catalog.voices(), state, nearbyRecent, false, gameTime);
         }
         return selected;
+    }
+
+    private static boolean isVoiceResting(AmbientVoice voice, long gameTime) {
+        Long restUntil = VOICE_REST_UNTIL.get(voice.sound().getLocation());
+        return restUntil != null && gameTime < restUntil;
     }
 
     private static AmbientVoice weightedSelect(
             List<AmbientVoice> voices,
             VoiceState state,
             String nearbyRecent,
-            boolean excludeRecent
+            boolean excludeRecent,
+            long gameTime
     ) {
         double totalWeight = 0.0D;
         for (AmbientVoice voice : voices) {
+            if (isVoiceResting(voice, gameTime)) {
+                continue;
+            }
             if (excludeRecent && (state.recentAmbient.contains(voice.repeatKey())
                     || voice.repeatKey().equals(nearbyRecent))) {
                 continue;
@@ -419,18 +453,23 @@ public final class ClientSoundManager {
             return null;
         }
 
+        AmbientVoice lastAvailable = null;
         double choice = state.random.nextDouble() * totalWeight;
         for (AmbientVoice voice : voices) {
+            if (isVoiceResting(voice, gameTime)) {
+                continue;
+            }
             if (excludeRecent && (state.recentAmbient.contains(voice.repeatKey())
                     || voice.repeatKey().equals(nearbyRecent))) {
                 continue;
             }
+            lastAvailable = voice;
             choice -= voice.effectiveWeight(state.longBias);
             if (choice <= 0.0D) {
                 return voice;
             }
         }
-        return voices.getLast();
+        return lastAvailable;
     }
 
     /** 单一逻辑环境音池中的一条候选音频。 */

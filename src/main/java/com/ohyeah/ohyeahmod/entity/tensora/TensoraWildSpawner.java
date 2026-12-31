@@ -4,6 +4,7 @@ import com.ohyeah.ohyeahmod.OhYeah;
 import com.ohyeah.ohyeahmod.registry.ModEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -41,6 +42,9 @@ public final class TensoraWildSpawner {
 
     public static boolean trySpawnAround(ServerLevel level, ServerPlayer player) {
         if (player == null || !player.isAlive() || player.isSpectator()) {
+            return false;
+        }
+        if (!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
             return false;
         }
         BlockPos center = player.blockPosition();

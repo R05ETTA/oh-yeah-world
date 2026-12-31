@@ -42,7 +42,7 @@ public final class TensoraClientFeedback {
                 if (entity.hasScarf()) {
                     play(
                             entity,
-                            ModSoundEvents.TENSORA_NOTICE_WHO_ARE_YOU.get(),
+                            ModSoundEvents.TENSORA_SCARF_NOTICE_WHO_ARE_YOU.get(),
                             ClientSoundManager.PRIORITY_NOTICE_PLAYER,
                             false
                     );
@@ -78,9 +78,49 @@ public final class TensoraClientFeedback {
             }
             case TensoraProfile.EVENT_EAT_FAVORITE -> play(
                     entity,
-                    ModSoundEvents.TENSORA_EAT_FAVORITE_CHIPS.get(),
+                    entity.hasScarf()
+                            ? ModSoundEvents.TENSORA_SCARF_EAT_FAVORITE_CAKE.get()
+                            : ModSoundEvents.TENSORA_EAT_FAVORITE_CHIPS.get(),
                     ClientSoundManager.PRIORITY_EAT_FAVORITE,
                     true
+            );
+            case TensoraProfile.EVENT_TAME_SUCCESS -> play(
+                    entity,
+                    entity.hasScarf()
+                            ? ModSoundEvents.TENSORA_SCARF_TAME_THANKS_FOR_CAKE.get()
+                            : ModSoundEvents.TENSORA_EAT_FAVORITE_CHIPS.get(),
+                    ClientSoundManager.PRIORITY_TAME_SUCCESS,
+                    true
+            );
+            case TensoraProfile.EVENT_DASH_START -> play(
+                    entity,
+                    ModSoundEvents.TENSORA_DASH_START.get(),
+                    ClientSoundManager.PRIORITY_DASH_START,
+                    false
+            );
+            case TensoraProfile.EVENT_RAM_START -> play(
+                    entity,
+                    ModSoundEvents.TENSORA_ATTACK_DECLARE_CURSE.get(),
+                    ClientSoundManager.PRIORITY_ATTACK_DECLARE,
+                    false
+            );
+            case TensoraProfile.EVENT_SIT -> play(
+                    entity,
+                    ModSoundEvents.TENSORA_SIT_DOWN.get(),
+                    ClientSoundManager.PRIORITY_POSE,
+                    false
+            );
+            case TensoraProfile.EVENT_STAND_UP -> play(
+                    entity,
+                    ModSoundEvents.TENSORA_ATTACK_END_GRUNT.get(),
+                    ClientSoundManager.PRIORITY_POSE,
+                    false
+            );
+            case TensoraProfile.EVENT_TEMPTED -> play(
+                    entity,
+                    ModSoundEvents.TENSORA_EAT_EAT_EAT.get(),
+                    ClientSoundManager.PRIORITY_TEMPTED,
+                    false
             );
             case TensoraProfile.EVENT_BREED_SUCCESS -> play(
                     entity,

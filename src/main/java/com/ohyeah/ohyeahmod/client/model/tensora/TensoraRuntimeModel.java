@@ -4,12 +4,17 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.ohyeah.ohyeahmod.OhYeah;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 
 import java.io.IOException;
@@ -22,8 +27,14 @@ import java.util.Map;
 
 /** 将独立 Tensora runtime JSON 转为原生 ModelPart 层级。 */
 public final class TensoraRuntimeModel {
-    public static final String TENSORA_RESOURCE = "assets/ohyeah/tensora/runtime/rc2/tensora/tensora.json";
-    public static final String EGG_RESOURCE = "assets/ohyeah/tensora/runtime/rc2/tensora/egg.json";
+    public static final ResourceLocation TENSORA_RESOURCE = ResourceLocation.fromNamespaceAndPath(
+            OhYeah.MODID,
+            "tensora/runtime/rc2/tensora/tensora.json"
+    );
+    public static final ResourceLocation EGG_RESOURCE = ResourceLocation.fromNamespaceAndPath(
+            OhYeah.MODID,
+            "tensora/runtime/rc2/tensora/egg.json"
+    );
     private static final Object CACHE_LOCK = new Object();
     private static volatile RigData tensoraCache;
     private static volatile RigData eggCache;
@@ -32,15 +43,15 @@ public final class TensoraRuntimeModel {
     }
 
     public static LayerDefinition createTensoraLayer() {
-        return createLayer(loadTensora(), false, false);
+        return createLayer(loadFresh(TENSORA_RESOURCE), false, false);
     }
 
     public static LayerDefinition createKingLayer() {
-        return createLayer(loadTensora(), true, false);
+        return createLayer(loadFresh(TENSORA_RESOURCE), true, false);
     }
 
     public static LayerDefinition createEggLayer() {
-        return createLayer(loadEgg(), false, true);
+        return createLayer(loadFresh(EGG_RESOURCE), false, true);
     }
 
     public static RigData loadTensora() {
@@ -49,7 +60,7 @@ public final class TensoraRuntimeModel {
             synchronized (CACHE_LOCK) {
                 cached = tensoraCache;
                 if (cached == null) {
-                    cached = load(TENSORA_RESOURCE);
+                    cached = loadFresh(TENSORA_RESOURCE);
                     tensoraCache = cached;
                 }
             }
@@ -63,12 +74,26 @@ public final class TensoraRuntimeModel {
             synchronized (CACHE_LOCK) {
                 cached = eggCache;
                 if (cached == null) {
-                    cached = load(EGG_RESOURCE);
+                    cached = loadFresh(EGG_RESOURCE);
                     eggCache = cached;
                 }
             }
         }
         return cached;
+    }
+
+    /** 客户端资源重载时刷新缓存；此后重建模型时读取最新资源包内容。 */
+    public static void reload(ResourceManager resourceManager) {
+        RigData tensora = load(resourceManager, TENSORA_RESOURCE);
+        RigData egg = load(resourceManager, EGG_RESOURCE);
+        synchronized (CACHE_LOCK) {
+            tensoraCache = tensora;
+            eggCache = egg;
+        }
+    }
+
+    private static RigData loadFresh(ResourceLocation resource) {
+        return load(Minecraft.getInstance().getResourceManager(), resource);
     }
 
     /** 成年/强壮使用 E2 图集，UV 高度只覆盖上半部原色区。 */
@@ -158,11 +183,10 @@ public final class TensoraRuntimeModel {
         }
     }
 
-    private static RigData load(String resource) {
-        try (InputStream stream = TensoraRuntimeModel.class.getClassLoader().getResourceAsStream(resource)) {
-            if (stream == null) {
-                throw new IllegalStateException("Missing Tensora runtime resource: " + resource);
-            }
+    private static RigData load(ResourceManager resourceManager, ResourceLocation resource) {
+        Resource packed = resourceManager.getResource(resource)
+                .orElseThrow(() -> new IllegalStateException("Missing Tensora runtime resource: " + resource));
+        try (InputStream stream = packed.open()) {
             String json = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
             JsonObject root = JsonParser.parseString(json).getAsJsonObject();
             List<BoneData> bones = new ArrayList<>();

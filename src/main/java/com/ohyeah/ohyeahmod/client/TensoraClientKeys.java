@@ -10,16 +10,16 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** 天素罗骑乘技能快捷键：技能 R（自动冲撞/喷射），冲撞 V。 */
+/** 天素罗骑乘快捷键：栾栾喷射 R，dash V。 */
 public final class TensoraClientKeys {
-    public static final KeyMapping RIDING_ABILITY = new KeyMapping(
-            "key.ohyeah.tensora_ability",
+    public static final KeyMapping RIDING_SHOT = new KeyMapping(
+            "key.ohyeah.tensora_shot",
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_R,
             "key.categories.ohyeah"
     );
-    public static final KeyMapping RIDING_RAM = new KeyMapping(
-            "key.ohyeah.tensora_ram",
+    public static final KeyMapping RIDING_DASH = new KeyMapping(
+            "key.ohyeah.tensora_dash",
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_V,
             "key.categories.ohyeah"
@@ -29,17 +29,17 @@ public final class TensoraClientKeys {
     }
 
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
-        event.register(RIDING_ABILITY);
-        event.register(RIDING_RAM);
+        event.register(RIDING_SHOT);
+        event.register(RIDING_DASH);
     }
 
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        while (RIDING_ABILITY.consumeClick()) {
-            send(minecraft, TensoraRidingAbilityPayload.ABILITY);
+        while (RIDING_SHOT.consumeClick()) {
+            send(minecraft, TensoraRidingAbilityPayload.SHOT);
         }
-        while (RIDING_RAM.consumeClick()) {
-            send(minecraft, TensoraRidingAbilityPayload.RAM);
+        while (RIDING_DASH.consumeClick()) {
+            send(minecraft, TensoraRidingAbilityPayload.DASH);
         }
     }
 

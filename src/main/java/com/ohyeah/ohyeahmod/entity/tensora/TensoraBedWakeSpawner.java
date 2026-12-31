@@ -89,9 +89,9 @@ public final class TensoraBedWakeSpawner {
             }
         }
         if (spawnedAny) {
-            ModAdvancementTracker.award(player, ModAdvancementIds.TENSORA_ROOT);
-            ModAdvancementTracker.award(player, ModAdvancementIds.TENSORA_SCARF_FORM);
-            ModAdvancementTracker.award(player, ModAdvancementIds.TENSORA_BEDSIDE_PAIR);
+            ModAdvancementTracker.trigger(player, ModAdvancementIds.TENSORA_ROOT);
+            ModAdvancementTracker.trigger(player, ModAdvancementIds.TENSORA_SCARF_FORM);
+            ModAdvancementTracker.trigger(player, ModAdvancementIds.TENSORA_BEDSIDE_PAIR);
         }
     }
 

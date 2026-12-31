@@ -6,6 +6,8 @@ import com.ohyeah.ohyeahmod.registry.ModItems;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
+import java.util.Map;
+
 /**
  * 语言文件生成器。
  */
@@ -41,8 +43,8 @@ public abstract class ModLangProvider extends LanguageProvider {
             add("itemGroup.ohyeah.main", "Oh Yeah! World");
             add("message.ohyeah.model_credits", "Model credits: Tensora Models v1.0.1 by Infnunu, licensed under CC BY-NC-SA 4.0 (adapted for this mod).");
             add("key.categories.ohyeah", "Oh Yeah! World");
-            add("key.ohyeah.tensora_ability", "Tensora Riding Ability");
-            add("key.ohyeah.tensora_ram", "Tensora Ram");
+            add("key.ohyeah.tensora_shot", "Tensora Luanluan Shot");
+            add("key.ohyeah.tensora_dash", "Tensora Dash");
 
             add("subtitles.ohyeah.tensora.ambient_oh_yeah", "Tensora coos happily");
             add("subtitles.ohyeah.tensora.hurt_ow_ow", "Tensora yelps in pain");
@@ -62,12 +64,17 @@ public abstract class ModLangProvider extends LanguageProvider {
             add("subtitles.ohyeah.tensora.hatch_oh_yeah", "Tensora hatches with a cheer");
             add("subtitles.ohyeah.tensora.attack_rapid_burst_shots", "Tensora fires rapid shots");
             add("subtitles.ohyeah.tensora.startle_cry_sob", "Tensora cries with a sob");
+            add("subtitles.ohyeah.tensora.dash_start", "Tensora dashes forward");
+            add("subtitles.ohyeah.tensora.sit_down", "Tensora sits down comfortably");
             add("subtitles.ohyeah.tensora.scarf_ambient", "Scarf Tensora murmurs softly");
             add("subtitles.ohyeah.tensora.scarf_hurt", "Scarf Tensora cries out");
             add("subtitles.ohyeah.tensora.scarf_death", "Scarf Tensora collapses");
             add("subtitles.ohyeah.tensora.scarf_eat", "Scarf Tensora is chewing");
             add("subtitles.ohyeah.tensora.scarf_breed_success", "Scarf Tensora chirps happily");
             add("subtitles.ohyeah.tensora.scarf_grow_up", "Little Scarf Tensora grows up");
+            add("subtitles.ohyeah.tensora.scarf_notice", "Scarf Tensora asks who is there");
+            add("subtitles.ohyeah.tensora.scarf_eat_favorite", "Scarf Tensora enjoys its favorite food");
+            add("subtitles.ohyeah.tensora.scarf_tame", "Scarf Tensora is tamed");
 
             addAdvancement("tensora_root", "New Tensora", "Meet the independent Tensora species.");
             addAdvancement("tensora_feed_grow", "Growing Together", "Feed a young Tensora.");
@@ -81,8 +88,12 @@ public abstract class ModLangProvider extends LanguageProvider {
             addAdvancement("tensora_shear_cat_ears", "Cat Ears Off", "Shear the cat ears off a Tensora.");
             addAdvancement("tensora_scarf_drop", "Scarf Keepsake", "Take a scarf from a defeated Tensora.");
             addAdvancement("tensora_ride", "Ride Along", "Ride a tamed adult Tensora.");
-            addAdvancement("tensora_ram_hit", "Ram!", "Land a ram attack while riding.");
+            addAdvancement("tensora_ram_hit", "Dash!", "Land a dash hit while riding.");
             addAdvancement("tensora_luanluan_hit", "Luanluan Shot", "Hit a target with a launched Luanluan.");
+
+            for (Map.Entry<String, String> entry : TensoraVoiceLines.EN.entrySet()) {
+                add(TensoraVoiceLines.KEY_PREFIX + entry.getKey(), entry.getValue());
+            }
         }
     }
 
@@ -107,8 +118,8 @@ public abstract class ModLangProvider extends LanguageProvider {
             add("itemGroup.ohyeah.main", "欧耶世界");
             add("message.ohyeah.model_credits", "模型出处：天素罗模型库 Tensora Models v1.0.1 · Infnunu · CC BY-NC-SA 4.0（已适配修改）");
             add("key.categories.ohyeah", "欧耶世界");
-            add("key.ohyeah.tensora_ability", "天素罗骑乘技能");
-            add("key.ohyeah.tensora_ram", "天素罗冲撞");
+            add("key.ohyeah.tensora_shot", "天素罗喷射");
+            add("key.ohyeah.tensora_dash", "天素罗冲刺");
 
             add("subtitles.ohyeah.tensora.ambient_oh_yeah", "天素罗开心地轻叫");
             add("subtitles.ohyeah.tensora.hurt_ow_ow", "天素罗痛得直叫");
@@ -128,12 +139,17 @@ public abstract class ModLangProvider extends LanguageProvider {
             add("subtitles.ohyeah.tensora.hatch_oh_yeah", "天素罗欢呼着破壳");
             add("subtitles.ohyeah.tensora.attack_rapid_burst_shots", "天素罗连发喷射");
             add("subtitles.ohyeah.tensora.startle_cry_sob", "天素罗吓得哭哭");
+            add("subtitles.ohyeah.tensora.dash_start", "天素罗快速冲刺");
+            add("subtitles.ohyeah.tensora.sit_down", "天素罗舒服地坐下");
             add("subtitles.ohyeah.tensora.scarf_ambient", "围巾天素罗轻声呢喃");
             add("subtitles.ohyeah.tensora.scarf_hurt", "围巾天素罗发出痛叫");
             add("subtitles.ohyeah.tensora.scarf_death", "围巾天素罗瘫软倒下");
             add("subtitles.ohyeah.tensora.scarf_eat", "围巾天素罗在咀嚼");
             add("subtitles.ohyeah.tensora.scarf_breed_success", "围巾天素罗发出欢快叫声");
             add("subtitles.ohyeah.tensora.scarf_grow_up", "小围巾天素罗长大了");
+            add("subtitles.ohyeah.tensora.scarf_notice", "围巾天素罗询问来者是谁");
+            add("subtitles.ohyeah.tensora.scarf_eat_favorite", "围巾天素罗享用最爱的食物");
+            add("subtitles.ohyeah.tensora.scarf_tame", "围巾天素罗被驯服");
 
             addAdvancement("tensora_root", "新的天素罗", "遇见独立天素罗物种。");
             addAdvancement("tensora_feed_grow", "一起长大", "喂养一只幼年天素罗。");
@@ -147,8 +163,12 @@ public abstract class ModLangProvider extends LanguageProvider {
             addAdvancement("tensora_shear_cat_ears", "猫耳剪下来", "用剪刀剪下天素罗的猫耳。");
             addAdvancement("tensora_scarf_drop", "围巾留念", "从倒下的天素罗身上获得围巾。");
             addAdvancement("tensora_ride", "一起兜风", "骑乘一只已驯服的成年天素罗。");
-            addAdvancement("tensora_ram_hit", "冲撞！", "骑乘时使用冲撞命中目标。");
+            addAdvancement("tensora_ram_hit", "冲刺！", "骑乘时使用冲刺命中目标。");
             addAdvancement("tensora_luanluan_hit", "栾栾喷射命中", "用栾栾喷射命中目标。");
+
+            for (Map.Entry<String, String> entry : TensoraVoiceLines.ZH.entrySet()) {
+                add(TensoraVoiceLines.KEY_PREFIX + entry.getKey(), entry.getValue());
+            }
         }
     }
 }

@@ -6,10 +6,8 @@ import com.ohyeah.ohyeahmod.entity.tensora.TensoraWildSpawner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -22,16 +20,21 @@ public final class ModEvents {
     private ModEvents() {
     }
 
+    /** 玩家持久化标签：模型署名提示只发送一次。 */
+    private static final String MODEL_CREDITS_SHOWN_TAG = OhYeah.MODID + ":model_credits_shown";
+
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
+        if (event.getEntity() instanceof ServerPlayer player && !player.getTags().contains(MODEL_CREDITS_SHOWN_TAG)) {
             player.sendSystemMessage(Component.translatable("message.ohyeah.model_credits"));
+            player.getTags().add(MODEL_CREDITS_SHOWN_TAG);
         }
     }
 
     @SubscribeEvent
     public static void onPlayerWakeUp(PlayerWakeUpEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || event.updateLevel()) {
+        // wakeImmediately 为 true 表示断开连接、传送等强制唤醒，不属于自然睡醒
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.wakeImmediately()) {
             return;
         }
         player.getSleepingPos().ifPresent(pos -> TensoraBedWakeSpawner.trySpawnAfterWake(player, pos));
@@ -47,15 +50,6 @@ public final class ModEvents {
             if (player.level().isLoaded(player.blockPosition())) {
                 TensoraWildSpawner.trySpawnAround(player.serverLevel(), player);
             }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onPlayerAttack(AttackEntityEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player
-                && player.getVehicle() instanceof TensoraEntity tensora
-                && event.getTarget() instanceof LivingEntity living) {
-            tensora.triggerRidingAbility(player, living);
         }
     }
 }

@@ -114,12 +114,13 @@ public final class TensoraRidingHud {
             }
         }
 
-        renderDashSpeedLines(graphics, tensora.getDashTicks());
+        renderDashSpeedLines(graphics, deltaTracker, tensora);
         RenderSystem.disableBlend();
     }
 
-    /** dash 期间在屏幕四周绘制径向速度线；随剩余 tick 渐隐、约每 45ms 抖动一次。 */
-    private static void renderDashSpeedLines(GuiGraphics graphics, int dashTicks) {
+    /** dash 期间在屏幕四周绘制径向速度线；随剩余 tick 渐隐、按游戏时间约每 45ms 抖动一次。 */
+    private static void renderDashSpeedLines(GuiGraphics graphics, DeltaTracker deltaTracker, TensoraEntity tensora) {
+        int dashTicks = tensora.getDashTicks();
         if (dashTicks <= 0) {
             return;
         }
@@ -131,7 +132,10 @@ public final class TensoraRidingHud {
         double centerX = width * 0.5D;
         double centerY = height * 0.5D;
         double radius = Math.hypot(width, height) * 0.5D;
-        RandomSource random = RandomSource.create(0x7E3A1L + System.currentTimeMillis() / 45L);
+        double gameTime = tensora.level().getGameTime()
+                + deltaTracker.getGameTimeDeltaPartialTick(false);
+        long frameSeed = (long) (gameTime / 0.9D);
+        RandomSource random = RandomSource.create(0x7E3A1L + frameSeed);
         for (int i = 0; i < 22; i++) {
             double angle = random.nextDouble() * Math.PI * 2.0D;
             float inner = (float) (radius * (0.62D + random.nextDouble() * 0.16D));

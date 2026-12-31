@@ -123,8 +123,8 @@ public final class TensoraEntityModel extends HierarchicalModel<TensoraEntity> {
             float netHeadYaw,
             float headPitch
     ) {
-        boolean egg = this.form == TensoraForm.EGG;
-        String expression = normalizeExpression(entity.getExpression(), egg);
+        boolean eggModel = this.form == TensoraForm.EGG;
+        String expression = normalizeExpression(entity.getExpression(), eggModel);
         List<TensoraAnimationController.Play> plays = this.plays;
         plays.clear();
         String override = entity.getAnimation();
@@ -133,62 +133,133 @@ public final class TensoraEntityModel extends HierarchicalModel<TensoraEntity> {
                 && this.rig.clips().containsKey(override);
         float walk = Mth.clamp(limbDistance * 3.0F, 0.0F, 1.0F);
 
-        if (forced) {
-            plays.add(new TensoraAnimationController.Play(override, 1.0F, ageInTicks / 20.0F));
-        } else if (entity.isSitting()) {
-            plays.add(new TensoraAnimationController.Play("sit", 1.0F, ageInTicks / 20.0F));
-        } else if (egg) {
-            if (walk < 1.0F) {
-                plays.add(new TensoraAnimationController.Play("idle_bm", 1.0F - walk, ageInTicks / 20.0F));
-            }
-            if (walk > 0.0F) {
-                plays.add(new TensoraAnimationController.Play("move_bm", walk, ageInTicks / 20.0F));
-            }
-        } else if (entity.hasCarriedObject()) {
-            plays.add(new TensoraAnimationController.Play("carry", 1.0F, ageInTicks / 20.0F));
-        } else {
-            if (walk < 1.0F) {
-                plays.add(new TensoraAnimationController.Play("idle", 1.0F - walk, ageInTicks / 20.0F));
-            }
-            if (walk > 0.0F) {
-                plays.add(new TensoraAnimationController.Play("walk", walk, ageInTicks / 20.0F));
-            }
-        }
-
         String oneShot = entity.getOneShotAnimation();
-        if (oneShot != null && !oneShot.isEmpty()) {
-            TensoraRuntimeModel.ClipData clip = this.rig.clips().get(oneShot);
-            if (clip != null && clip.duration() > 0.0F) {
-                float elapsedTicks = ageInTicks - entity.getOneShotStartTick();
-                float durationTicks = clip.duration() * 20.0F;
-                if (elapsedTicks >= 0.0F && elapsedTicks < durationTicks) {
-                    float fadeIn = 2.0F;
-                    float fadeOut = 3.0F;
-                    float weight = 1.0F;
-                    if (elapsedTicks < fadeIn) {
-                        weight = elapsedTicks / fadeIn;
-                    } else if (elapsedTicks > durationTicks - fadeOut) {
-                        weight = (durationTicks - elapsedTicks) / fadeOut;
+        TensoraRuntimeModel.ClipData oneShotClip = oneShot == null || oneShot.isEmpty()
+                ? null
+                : this.rig.clips().get(oneShot);
+        float elapsedOneShotTicks = ageInTicks - entity.getOneShotStartTick();
+        boolean activeOneShot = oneShotClip != null && oneShotClip.duration() > 0.0F
+                && elapsedOneShotTicks >= 0.0F
+                && elapsedOneShotTicks < oneShotClip.duration() * 20.0F;
+        boolean exclusiveOneShot = activeOneShot && isExclusiveOneShot(oneShot);
+
+        if (!exclusiveOneShot) {
+            if (eggModel) {
+                boolean luanluan = entity.getForm() == TensoraForm.LUANLUAN;
+                if (entity.isSitting()) {
+                    plays.add(new TensoraAnimationController.Play("sit", 1.0F, ageInTicks / 20.0F));
+                } else if (forced && !isEggIdleVariant(override)) {
+                    plays.add(new TensoraAnimationController.Play(override, 1.0F, ageInTicks / 20.0F));
+                } else {
+                    String idleClip = eggIdleVariant(override);
+                    if (luanluan) {
+                        float roll = luanluanMoveWeight(entity, walk);
+                        if (roll < 1.0F) {
+                            plays.add(new TensoraAnimationController.Play(idleClip, 1.0F - roll, ageInTicks / 20.0F));
+                        }
+                        if (roll > 0.0F) {
+                            plays.add(new TensoraAnimationController.Play("rock", roll, ageInTicks / 20.0F));
+                        }
+                    } else {
+                        String moveClip = eggMoveClip(idleClip);
+                        if (walk < 1.0F) {
+                            plays.add(new TensoraAnimationController.Play(idleClip, 1.0F - walk, ageInTicks / 20.0F));
+                        }
+                        if (walk > 0.0F) {
+                            plays.add(new TensoraAnimationController.Play(moveClip, walk, ageInTicks / 20.0F));
+                        }
                     }
-                    plays.add(new TensoraAnimationController.Play(
-                            oneShot,
-                            Mth.clamp(weight, 0.0F, 1.0F),
-                            elapsedTicks / 20.0F
-                    ));
+                }
+            } else if (forced) {
+                plays.add(new TensoraAnimationController.Play(override, 1.0F, ageInTicks / 20.0F));
+            } else if (entity.isSitting()) {
+                plays.add(new TensoraAnimationController.Play("sit", 1.0F, ageInTicks / 20.0F));
+            } else if (entity.hasCarriedObject()) {
+                plays.add(new TensoraAnimationController.Play("carry", 1.0F, ageInTicks / 20.0F));
+            } else {
+                if (walk < 1.0F) {
+                    plays.add(new TensoraAnimationController.Play("idle", 1.0F - walk, ageInTicks / 20.0F));
+                }
+                if (walk > 0.0F) {
+                    plays.add(new TensoraAnimationController.Play("walk", walk, ageInTicks / 20.0F));
                 }
             }
         }
 
-        if (egg && supportsBlink(expression)) {
+        if (activeOneShot) {
+            float weight = 1.0F;
+            if (!exclusiveOneShot) {
+                float durationTicks = oneShotClip.duration() * 20.0F;
+                float fadeIn = 2.0F;
+                float fadeOut = 3.0F;
+                if (elapsedOneShotTicks < fadeIn) {
+                    weight = elapsedOneShotTicks / fadeIn;
+                } else if (elapsedOneShotTicks > durationTicks - fadeOut) {
+                    weight = (durationTicks - elapsedOneShotTicks) / fadeOut;
+                }
+            }
             plays.add(new TensoraAnimationController.Play(
-                    "blink_idle",
-                    1.0F,
-                    (ageInTicks + entity.getId() * 17.0F) / 20.0F
+                    oneShot,
+                    Mth.clamp(weight, 0.0F, 1.0F),
+                    elapsedOneShotTicks / 20.0F
             ));
         }
 
+        if (eggModel && supportsBlink(expression)) {
+            addBlinkPlay(plays, entity, ageInTicks);
+        }
+
         TensoraAnimationController.apply(this.root, this.bones, this.allParts, this.rig, plays);
-        this.configureAppearance(entity, expression, egg);
+        this.configureAppearance(entity, expression, eggModel);
+    }
+
+    /** 这些动作在播放时替换基础姿态，而不是叠加在基础动作上。 */
+    private static boolean isExclusiveOneShot(String animation) {
+        return "sit_down".equals(animation)
+                || "stand_up".equals(animation)
+                || "hurt_sit".equals(animation)
+                || "soothe_sit".equals(animation);
+    }
+
+    private static boolean isEggIdleVariant(String animation) {
+        return "idle_bm".equals(animation) || "idle_bn".equals(animation) || "idle_bo".equals(animation);
+    }
+
+    private static String eggIdleVariant(String animation) {
+        return switch (animation == null ? "" : animation) {
+            case "idle_bn" -> "idle_bn";
+            case "idle_bo" -> "idle_bo";
+            default -> "idle_bm";
+        };
+    }
+
+    private static String eggMoveClip(String idleClip) {
+        return switch (idleClip) {
+            case "idle_bn" -> "move_bn";
+            case "idle_bo" -> "move_bo";
+            default -> "move_bm";
+        };
+    }
+
+    private static float luanluanMoveWeight(TensoraEntity entity, float walk) {
+        double horizontalSpeed = Math.hypot(entity.getDeltaMovement().x, entity.getDeltaMovement().z);
+        return Math.max(walk, Mth.clamp((float) (horizontalSpeed / 0.30D), 0.0F, 1.0F));
+    }
+
+    /** 眨眼节奏：单次眨眼、双次眨眼与长时间眨眼循环按实体错开的相位轮流出现。 */
+    private static void addBlinkPlay(List<TensoraAnimationController.Play> plays, TensoraEntity entity, float ageInTicks) {
+        double blinkTime = (ageInTicks + entity.getId() * 17.0F) / 20.0D;
+        double cycle = blinkTime % 12.0D;
+        if (cycle < 0.0D) {
+            cycle += 12.0D;
+        }
+        if (cycle < 0.25D) {
+            plays.add(new TensoraAnimationController.Play("blink_once", 1.0F, (float) cycle));
+        } else if (cycle >= 3.0D && cycle < 3.55D) {
+            plays.add(new TensoraAnimationController.Play("blink_pair", 1.0F, (float) (cycle - 3.0D)));
+        } else {
+            plays.add(new TensoraAnimationController.Play("blink_idle", 1.0F, (float) blinkTime));
+        }
     }
 
     @Override

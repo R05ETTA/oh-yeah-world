@@ -70,8 +70,8 @@ public class TensoraAccessoryItem extends Item {
                     0.9F
             );
             if (player instanceof ServerPlayer serverPlayer) {
-                ModAdvancementTracker.award(serverPlayer, ModAdvancementIds.TENSORA_ROOT);
-                ModAdvancementTracker.award(serverPlayer, ModAdvancementIds.TENSORA_SCARF_FORM);
+                ModAdvancementTracker.trigger(serverPlayer, ModAdvancementIds.TENSORA_ROOT);
+                ModAdvancementTracker.trigger(serverPlayer, ModAdvancementIds.TENSORA_SCARF_FORM);
             }
         }
         return InteractionResult.sidedSuccess(player.level().isClientSide);

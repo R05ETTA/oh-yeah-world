@@ -10,12 +10,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** 客户端骑乘快捷键触发天素罗技能的网络包：0=技能（自动冲撞/喷射），1=冲撞。 */
+/** 客户端骑乘快捷键触发天素罗动作的网络包：0=栾栾喷射，1=dash。 */
 public record TensoraRidingAbilityPayload(int action) implements CustomPacketPayload {
-    public static final int ACTION_ABILITY = 0;
-    public static final int ACTION_RAM = 1;
-    public static final TensoraRidingAbilityPayload ABILITY = new TensoraRidingAbilityPayload(ACTION_ABILITY);
-    public static final TensoraRidingAbilityPayload RAM = new TensoraRidingAbilityPayload(ACTION_RAM);
+    public static final int ACTION_SHOT = 0;
+    public static final int ACTION_DASH = 1;
+    public static final TensoraRidingAbilityPayload SHOT = new TensoraRidingAbilityPayload(ACTION_SHOT);
+    public static final TensoraRidingAbilityPayload DASH = new TensoraRidingAbilityPayload(ACTION_DASH);
     public static final CustomPacketPayload.Type<TensoraRidingAbilityPayload> TYPE =
             new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(
                     OhYeah.MODID,
@@ -33,10 +33,10 @@ public record TensoraRidingAbilityPayload(int action) implements CustomPacketPay
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player
                     && player.getVehicle() instanceof TensoraEntity tensora) {
-                if (payload.action() == ACTION_RAM) {
+                if (payload.action() == ACTION_DASH) {
                     tensora.triggerRidingDash(player);
                 } else {
-                    tensora.triggerRidingAbility(player);
+                    tensora.triggerRidingShot(player);
                 }
             }
         });

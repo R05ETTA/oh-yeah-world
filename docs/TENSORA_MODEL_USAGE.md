@@ -65,7 +65,7 @@ assets/ohyeah/tensora/runtime/rc2/
 - 持续补充刷新：原版被动生物主要在区块生成时出现，旧存档/常驻区块看不到新群落。服务端每 60 tick 调用 `TensoraWildSpawner`：玩家处于上述群系、24 格内没有天素罗、64 格内总数未达 24 时，在 18–42 格的已加载草方块表面放置自然群落种子，下一 tick 展开为完整群落。
 - 群体行为：幼体/未成年会跟随同群成年或 KING 领队；成年/KING 会主动攻击附近怪物，也会受击反击与保护主人。
 - 围巾状态语音：拥有围巾的个体切换为围巾语音；KING 打残驯服仍暂缓。
-- 睡醒彩蛋：自然睡醒且床位仍是床、16 格内没有存活的任何阶段天素罗、床边存在 2 个安全落点时，生成 1 只围巾形态的成年 TENSORA 与 1 只普通形态的小小 EGG（EGG 没有围巾、使用普通语音）；醒来后围巾成年体会播放一次 `tensora.notice_who_are_you`（你是谁啊）。脚球完整、无 KING，16 格内已有天素罗时不会重复触发。
+- 睡醒彩蛋：自然睡醒且床位仍是床、16 格内没有存活的任何阶段天素罗、床边存在 2 个安全落点时，生成 1 只围巾形态的成年 TENSORA 与 1 只普通形态的小小 EGG（EGG 没有围巾、使用普通语音）；醒来后围巾成年体会播放一次 `tensora.scarf_notice_who_are_you`（你是谁呀）。脚球完整、无 KING，16 格内已有天素罗时不会重复触发。
 
 ### 交互
 
@@ -80,8 +80,10 @@ assets/ohyeah/tensora/runtime/rc2/
 | Shift + 空手右键已驯服 TENSORA | 切换坐下 / 起身 |
 | 用围巾/猫耳物品右键天素罗 | 装配围巾/猫耳（EGG/栾栾不可用） |
 | 用剪刀对带猫耳/围巾的天素罗使用 | 优先剪下猫耳并返回猫耳物品；无猫耳时手动取下围巾并返回围巾物品 |
-| 骑乘时按 R（可改键）或攻击目标 | 触发骑乘技能（近距冲撞/远距栾栾喷射） |
+| 骑乘时按 R（可改键） | 栾栾喷射：自动锁定目标发射 3 连发栾栾弹；无目标时朝准星落点喷射 |
 | 骑乘时按 V（可改键） | 骑乘 dash：独立充能/冷却，自动恢复；无充能时消耗 1 发栾栾弹药强行 dash，可撞击造成伤害 |
+| 骑乘时鼠标左右键 | 不绑定骑乘技能，保持原版攻击/交互 |
+| 手持最爱食物靠近欧耶蛋/未驯服天素罗 | 触发跟随并在开始被吸引时播放一次“天素罗宝宝要吃吃”（冷却 200 tick） |
 | 用脚球物品右键天素罗 | 装回缺失的脚球 |
 | 拴绳 / 命名牌 | 原版牵引与命名行为可用 |
 | 食物右键 KING、其他交互 | 不生效 |
@@ -89,7 +91,8 @@ assets/ohyeah/tensora/runtime/rc2/
 #### 战斗系统
 
 - **冲撞**：成年 `TENSORA` 与 `KING` 对中距离目标（约 2–6 格）发起冲撞，播放 `ram` 动画；冲撞期间其它移动类 AI 暂停、每 tick 将水平速度对准目标并保持 0.95 格/tick，命中用碰撞箱扫掠判定，造成 1.15 倍攻击伤害并击退后停下；冷却 80 tick。
-- **骑乘 dash（独立于冲撞）**：持续 8 tick、速度衰减（初速 1.845 格/tick）、总位移约 10 格；dash 期间屏幕四周显示径向速度线；独立状态与同步字段（`DASH_TICKS` / `DASH_TARGET_ID` / `DASH_DIR_X/Z`），不共用冲撞状态。充能上限 3 格、每 30 tick 自动恢复 1 格；无充能时消耗 1 发栾栾弹药强行 dash 并将充能补满（1 发栾栾≈可换算成多次 dash）。有准星目标时锁定冲刺，否则沿准星水平方向；撞击任意非友方生物造成 1.15 倍攻击伤害并击退，命中即停。HUD 在栾栾弹药图标下方显示 dash 条。
+- **骑乘 dash（独立于冲撞）**：持续 8 tick、速度衰减（初速 1.845 格/tick）、总位移约 10 格；dash 期间屏幕四周显示径向速度线；独立状态与同步字段（`DASH_TICKS` / `DASH_TARGET_ID` / `DASH_DIR_X/Z`），不共用冲撞状态。充能上限 3 格、每 30 tick 自动恢复 1 格；无充能时消耗 1 发栾栾弹药强行 dash 并将充能补满（1 发栾栾≈可换算成多次 dash）。自动锁定前方怪物或野生 KING，否则沿准星水平方向；撞击任意非友方生物造成 1.15 倍攻击伤害并击退，命中即停。HUD 在栾栾弹药图标下方显示 dash 条。
+- **骑乘按键边界**：R 只触发栾栾喷射、V 只触发 dash，两者不会互相降级或混用；鼠标左右键不绑定骑乘技能。骑乘时坐骑不自动索敌、不近战、不闲逛，上马会清除当前目标并停止导航。
 - **栾栾喷射**：仅成年 `TENSORA` 与 `KING` 可用；弹匣 18 发，未满时每 10 tick 恢复 1 发；每次喷射 3 连发（间隔 4 tick、喷射间隔 25 tick），从身体下方（贴地下腹）以高抛抛物线砸向准星处敌人（无目标时砸准星落点），弹体带轻度锁定追踪修正（每 tick 转向 8%，最多 100 tick），不消耗栾栾实体/道具；骑乘时在跳跃条上方、玩家血量行左侧用 6 个栾栾贴图显示弹匣与恢复进度。
 - **用物体攻击**：
   - 叼起附近掉落物（`carry` 动画 + `mouth_hold` 挂点显示），近战命中时附加伤害并消耗 1 个叼着的物体；
@@ -156,7 +159,8 @@ assets/ohyeah/tensora/runtime/rc2/
 
 - 成年 / 强壮：`idle`、`walk`、`sit`、`sit_down`、`stand_up`、`lay`、`nibble`、`delight`、`carry`、`swipe`、`rock_40`；强壮额外有 `ram`、`sword_pair`、`axe_slam`。
 - 欧耶蛋：`idle_bm`、`move_bm`、`idle_bn`、`move_bn`、`idle_bo`、`move_bo`、`blink_once`、`blink_pair`、`blink_idle`、`sit`、`sit_down`、`stand_up`、`hurt`、`hurt_sit`、`startle`、`soothe`、`soothe_sit`、`lay`、`rock`。
-- 一次性动作以 `TensoraOneShot` 触发，首尾有淡入淡出并按权重叠加在循环动作上。
+- 一次性动作以 `TensoraOneShot` 触发，首尾有淡入淡出并按权重叠加在循环动作上；动作映射：坐下/起身 `sit_down`/`stand_up`，坐姿受击 `hurt_sit`，坐姿安抚 `soothe_sit`，蛋变体待机/移动 `idle_bn`/`idle_bo` + `move_bn`/`move_bo`，喂最爱食物 `delight`，栾栾移动叠加 `rock`。
+- 幼年眨眼：`blink_once` / `blink_pair` 随机触发，`blink_idle` 以 12 秒为周期自动播放，相位按实体 ID 错开。
 - 插值：`linear:true` 用线性，`linear:false` 用 smoothstep 近似。
 
 ## 挂点与骨骼
@@ -208,13 +212,30 @@ assets/ohyeah/tensora/runtime/rc2/
 - **普通环境音**：无围巾的所有形态（栾栾、欧耶蛋/小小、天素罗、肥肥天素罗大王）共用同一个环境音事件 `ohyeah:tensora.ambient_oh_yeah`（单条音频 `ambient_oh_yeah.ogg`，由 `ClientSoundManager` 按姿态/间隔调度）。欧耶蛋与栾栾目前**没有专属环境音**，与普通成年共用成年语音。
 - **围巾环境音**：仅 `hasScarf()` 的成年/大王启用（栾栾与欧耶蛋不可装配围巾），使用 `TensoraScarfAmbientCatalog` 的 51 条 `tensora.scarf_ambient_*` 语音；元数据见 `TensoraScarfSounds.AMBIENT`，音频位于 `entity/tensora/scarf/`。
 
+### 语音气泡与字幕
+
+- 所有通过 `ClientSoundManager` 真正播放的语音都会触发 `TensoraVoiceBubbleManager.onVoicePlayed`，在实体头顶显示具体台词；台词由 `TensoraVoiceLines` 定义并写入 `ModLangProvider`，语言键前缀 `voice.ohyeah.`。
+- 气泡只绘制带阴影文字（`Font.DisplayMode.NORMAL`），无底框/描边/尾巴/方块阴影；前 65% 时间静止，后 35% 匀速上升约 0.9 格并淡出，无水平抖动。
+- 距离：播放与生成气泡均限制 32 格，24 格开始淡出；每实体最多 8 条（满了替换该实体最早一条），全局缓存 64 条，每帧最多绘制 64 条。
+- 持续时间由 `TensoraVoiceDuration` 读取音频真实时长，与台词阅读时间取较大值并限制在 32–700 tick；`ModSoundDefinitionsProvider` 中每个声音事件都必须有对应 `voice.ohyeah.<事件路径>` 台词。
+- 环境音调度：不再使用全局环境音冷却；每条具体语音播放后独立休息 600 tick，实体首次环境音延迟 100–500 tick，16 格内局部环境音互斥，并避免最近 3 条重复。
+
 ### 动作语音
 
 - 破壳（栾栾→欧耶蛋）：`tensora.hatch_oh_yeah`。
-- 成长（欧耶蛋→天素罗）：`tensora.grow_up_food_grows`。
-- 进食 / 驯服 / 发情：`tensora.eat_eat_eat`、`tensora.eat_hungry_baby` 随机；最爱食物 `tensora.eat_favorite_chips`。
+- 成长（欧耶蛋→天素罗）：`tensora.grow_up_food_grows`；围巾分支 `tensora.scarf_grow_up_waking_up`（正常玩法蛋不可装围巾）。
+- 进食 / 发情：`tensora.eat_eat_eat`、`tensora.eat_hungry_baby` 随机；最爱食物 `tensora.eat_favorite_chips`；围巾进食 `tensora.scarf_eat_nanana_yummy`，围巾最爱食物 `tensora.scarf_eat_favorite_cake`。
+- 驯服成功：`tensora.eat_favorite_chips`（普通）或 `tensora.scarf_tame_thanks_for_cake`（围巾）；驯服失败仍播 `tensora.eat_favorite_chips`。
+- 被食物吸引：欧耶蛋或未驯服成年天素罗开始跟随手持最爱食物的玩家时，统一播放 `tensora.eat_eat_eat`（冷却 200 tick）。
 - 受击：欧耶蛋/天素罗/大王随机 `tensora.hurt_ow_ow` / `tensora.hurt_bad_human_knock`；栾栾 `tensora.startle_sorry` / `tensora.startle_cry_sob`；围巾状态使用 9 条 `tensora.scarf_hurt_*` 随机。
 - 死亡：`tensora.death_sleepy`；围巾状态 `tensora.scarf_death_bad_human_left`。
-- 注意玩家：首次发现 12 格内玩家时随机 `tensora.notice_who_are_you` / `tensora.notice_lonely`；围巾状态固定 `tensora.notice_who_are_you`。
+- 注意玩家：首次发现 12 格内玩家时普通 `tensora.notice_who_are_you` / `tensora.notice_lonely` 随机；围巾状态 `tensora.scarf_notice_who_are_you`。
 - 繁殖成功：`tensora.breed_food_grows`；围巾状态 `tensora.scarf_breed_all_my_babies`。
-- 大王战斗：获得目标 `tensora.attack_declare_curse`，近战命中 `tensora.attack_single_shot`，结束 `tensora.attack_end_grunt`；骑乘技能发声与连发另有对应事件。
+- 骑乘动作：dash 启动 `tensora.dash_start`；坐下 `tensora.sit_down`；起身 `tensora.attack_end_grunt`。
+- 大王战斗：获得目标 `tensora.attack_declare_curse`（AI 冲撞启动也复用此语音），近战/冲撞命中 `tensora.attack_single_shot`，结束 `tensora.attack_end_grunt`；栾栾连发 `tensora.attack_rapid_burst_shots`。
+- 音频格式：内部所有 OGG 均为标准 Ogg Vorbis（避免 Minecraft 无法解码 Ogg FLAC 导致静音）。
+
+## 文本字典与校验
+
+- 游戏内全部文本 key（实体、物品、标签页、按键、提示、进度、字幕、语音台词）集中登记在 [`docs/TEXT_DICTIONARY.md`](TEXT_DICTIONARY.md)。
+- 修改文本后先执行 `./gradlew runData` 重新生成语言与声音定义，再执行 `node tools/check-text-dictionary.mjs` 校验中英对齐、字典覆盖、译文一致及代码/资源引用登记。

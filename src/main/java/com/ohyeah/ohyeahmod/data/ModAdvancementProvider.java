@@ -1,12 +1,11 @@
 package com.ohyeah.ohyeahmod.data;
 
 import com.ohyeah.ohyeahmod.advancement.ModAdvancementIds;
+import com.ohyeah.ohyeahmod.advancement.TensoraEventTrigger;
 import com.ohyeah.ohyeahmod.registry.ModItems;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
-import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.advancements.critereon.ImpossibleTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.network.chat.Component;
@@ -41,7 +40,7 @@ public final class ModAdvancementProvider implements AdvancementProvider.Advance
                         true,
                         false
                 )
-                .addCriterion("complete", impossible())
+                .addCriterion("event", TensoraEventTrigger.TriggerInstance.event(ModAdvancementIds.TENSORA_ROOT))
                 .save(saver, ModAdvancementIds.id(ModAdvancementIds.TENSORA_ROOT), existingFileHelper);
         AdvancementHolder tame = saveTask(
                 saver, existingFileHelper, root,
@@ -80,7 +79,7 @@ public final class ModAdvancementProvider implements AdvancementProvider.Advance
                         true,
                         false
                 )
-                .addCriterion("complete", impossible())
+                .addCriterion("event", TensoraEventTrigger.TriggerInstance.event(id))
                 .save(saver, ModAdvancementIds.id(id), existingFileHelper);
     }
 
@@ -92,7 +91,4 @@ public final class ModAdvancementProvider implements AdvancementProvider.Advance
         return Component.translatable("advancements." + com.ohyeah.ohyeahmod.OhYeah.MODID + "." + id + ".description");
     }
 
-    private static net.minecraft.advancements.Criterion<ImpossibleTrigger.TriggerInstance> impossible() {
-        return CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance());
-    }
 }

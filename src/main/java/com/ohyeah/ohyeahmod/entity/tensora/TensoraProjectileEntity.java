@@ -134,7 +134,7 @@ public class TensoraProjectileEntity extends ThrowableItemProjectile {
         if (target.hurt(this.damageSources().thrown(this, this.getOwner()), this.damage)
                 && this.getOwner() instanceof ServerPlayer serverPlayer
                 && this.getItem().is(ModItems.TENSORA_LUANLUAN.get())) {
-            ModAdvancementTracker.award(serverPlayer, ModAdvancementIds.TENSORA_LUANLUAN_HIT);
+            ModAdvancementTracker.trigger(serverPlayer, ModAdvancementIds.TENSORA_LUANLUAN_HIT);
         }
     }
 

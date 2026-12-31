@@ -2,8 +2,8 @@ package com.ohyeah.ohyeahmod.item;
 
 import com.ohyeah.ohyeahmod.entity.tensora.TensoraEntity;
 import com.ohyeah.ohyeahmod.entity.tensora.TensoraForm;
+import com.ohyeah.ohyeahmod.registry.ModDataComponents;
 import com.ohyeah.ohyeahmod.registry.ModEntityTypes;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -13,7 +13,6 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -47,9 +46,8 @@ public class TensoraLuanluanItem extends Item {
         }
         entity.moveTo(x, y, z, player.getYRot() + 180.0F, 0.0F);
         entity.setForm(TensoraForm.LUANLUAN);
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data != null && !data.isEmpty()) {
-            CompoundTag tag = data.copyTag();
+        CompoundTag tag = stack.get(ModDataComponents.LUANLUAN_ENTITY.get());
+        if (tag != null && !tag.isEmpty()) {
             entity.readAdditionalSaveData(tag);
             if (entity.getForm() != TensoraForm.LUANLUAN) {
                 entity.setForm(TensoraForm.LUANLUAN);

@@ -51,6 +51,7 @@ public final class ModEntityTypes {
     }
 
     private static void onSpawnPlacementRegister(RegisterSpawnPlacementsEvent event) {
+        // NeoForge 1.21.1 的 Operation 仅有 AND/OR/REPLACE，且只有 REPLACE 允许同时指定 placementType 与 heightmap
         event.register(
                 TENSORA.get(),
                 SpawnPlacementTypes.ON_GROUND,

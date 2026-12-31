@@ -2,11 +2,11 @@ package com.ohyeah.ohyeahmod.entity.tensora;
 
 import com.ohyeah.ohyeahmod.advancement.ModAdvancementIds;
 import com.ohyeah.ohyeahmod.advancement.ModAdvancementTracker;
-import com.ohyeah.ohyeahmod.client.sound.TensoraClientFeedback;
+import com.ohyeah.ohyeahmod.TensoraClientHooks;
+import com.ohyeah.ohyeahmod.registry.ModDataComponents;
 import com.ohyeah.ohyeahmod.registry.ModEntityTypes;
 import com.ohyeah.ohyeahmod.registry.ModItems;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -50,7 +50,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -127,23 +126,6 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
     private static final int KING_VARIANT_NORMAL = 0;
     private static final int KING_VARIANT_BATTLE_FACE = 1;
 
-    private static final String TAG_FORM = TensoraNbt.FORM;
-    private static final String TAG_ANIMATION = TensoraNbt.ANIMATION;
-    private static final String TAG_EXPRESSION = TensoraNbt.EXPRESSION;
-    private static final String TAG_CAT_EARS = TensoraNbt.CAT_EARS;
-    private static final String TAG_SCARF = TensoraNbt.SCARF;
-    private static final String TAG_NO_FEET = TensoraNbt.NO_FEET;
-    private static final String TAG_NO_LEFT_FOOT = TensoraNbt.NO_LEFT_FOOT;
-    private static final String TAG_NO_RIGHT_FOOT = TensoraNbt.NO_RIGHT_FOOT;
-    private static final String TAG_ONE_SHOT = TensoraNbt.ONE_SHOT;
-    private static final String TAG_ONE_SHOT_START = TensoraNbt.ONE_SHOT_START;
-    private static final String TAG_KING_VARIANT = TensoraNbt.KING_VARIANT;
-    private static final String TAG_HATCH_TIMER = TensoraNbt.HATCH_TIMER;
-    private static final String TAG_SITTING_LEGACY = TensoraNbt.SITTING_LEGACY;
-    private static final String TAG_NOTICED_PLAYER = TensoraNbt.NOTICED_PLAYER;
-    private static final String TAG_HERD_PENDING = TensoraNbt.HERD_PENDING;
-    private static final String TAG_CARRIED_ITEM = TensoraNbt.CARRIED_ITEM;
-
     private int hatchTimer;
     private int lastHurtTick = -1000;
     private int lastAggroTargetId = -1;
@@ -165,6 +147,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
     private int dashRechargeTimer;
     private int dashCooldown;
     private boolean dashClientActive;
+    private int temptedVoiceCooldown;
     private int carryScanCooldown;
     private int luanluanAmmo = TensoraProfile.LUANLUAN_MAGAZINE_SIZE;
     private int luanluanAmmoRegenTimer;
@@ -502,6 +485,16 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         }
     }
 
+    @Override
+    public void setInSittingPose(boolean sitting) {
+        boolean changed = this.isInSittingPose() != sitting;
+        super.setInSittingPose(sitting);
+        if (changed && !this.level().isClientSide && this.tickCount > 0) {
+            this.playOneShot(sitting ? "sit_down" : "stand_up");
+            this.level().broadcastEntityEvent(this, sitting ? TensoraProfile.EVENT_SIT : TensoraProfile.EVENT_STAND_UP);
+        }
+    }
+
     public String getOneShotAnimation() {
         return this.getEntityData().get(ONE_SHOT_ANIMATION);
     }
@@ -623,8 +616,8 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         super.spawnChildFromBreeding(level, partner);
         level.broadcastEntityEvent(this, TensoraProfile.EVENT_BREED_SUCCESS);
         if (player != null) {
-            ModAdvancementTracker.award(player, ModAdvancementIds.TENSORA_ROOT);
-            ModAdvancementTracker.award(player, ModAdvancementIds.TENSORA_BREED);
+            ModAdvancementTracker.trigger(player, ModAdvancementIds.TENSORA_ROOT);
+            ModAdvancementTracker.trigger(player, ModAdvancementIds.TENSORA_BREED);
         }
     }
 
@@ -670,7 +663,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
                 ItemStack captured = new ItemStack(ModItems.TENSORA_LUANLUAN.get());
                 CompoundTag tag = new CompoundTag();
                 this.addAdditionalSaveData(tag);
-                captured.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+                captured.set(ModDataComponents.LUANLUAN_ENTITY.get(), tag);
                 if (!player.getInventory().add(captured)) {
                     player.drop(captured, false);
                 }
@@ -696,7 +689,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
                     } else {
                         this.ageUp(TensoraProfile.LIKED_FOOD_GROWTH_SECONDS, true);
                     }
-                    this.playOneShot(favorite ? "delight" : "soothe");
+                    this.playOneShot(this.isSitting() ? "soothe_sit" : "soothe");
                     this.level().broadcastEntityEvent(
                             this,
                             favorite ? TensoraProfile.EVENT_EAT_FAVORITE : TensoraProfile.EVENT_EAT
@@ -713,7 +706,8 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
                 if (!client) {
                     this.usePlayerItem(player, hand, stack);
                     awardAdvancement(player, ModAdvancementIds.TENSORA_ROOT);
-                    if (this.random.nextFloat() < TensoraProfile.TAME_CHANCE) {
+                    boolean tamed = this.random.nextFloat() < TensoraProfile.TAME_CHANCE;
+                    if (tamed) {
                         this.tame(player);
                         this.spawnTamingParticles(true);
                         this.enforceSingleCompanion(player, true);
@@ -721,7 +715,10 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
                     } else {
                         this.spawnTamingParticles(false);
                     }
-                    this.level().broadcastEntityEvent(this, TensoraProfile.EVENT_EAT_FAVORITE);
+                    this.level().broadcastEntityEvent(
+                            this,
+                            tamed ? TensoraProfile.EVENT_TAME_SUCCESS : TensoraProfile.EVENT_EAT_FAVORITE
+                    );
                 }
                 return InteractionResult.sidedSuccess(client);
             }
@@ -765,6 +762,8 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
                 } else if (player.startRiding(this)) {
                     this.setOrderedToSit(false);
                     this.setInSittingPose(false);
+                    this.setTarget(null);
+                    this.getNavigation().stop();
                     awardAdvancement(player, ModAdvancementIds.TENSORA_RIDE);
                 }
                 awardAdvancement(player, ModAdvancementIds.TENSORA_ROOT);
@@ -1150,6 +1149,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         this.getEntityData().set(RAM_TICKS, this.ramTicks);
         this.getEntityData().set(RAM_TARGET_ID, target.getId());
         this.playOneShot("ram");
+        this.level().broadcastEntityEvent(this, TensoraProfile.EVENT_RAM_START);
     }
 
     public boolean isRamming() {
@@ -1205,7 +1205,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
             target.knockback(0.85D, this.getX() - target.getX(), this.getZ() - target.getZ());
             level.broadcastEntityEvent(this, TensoraProfile.EVENT_ATTACK_SINGLE_SHOT);
             if (this.getControllingPassenger() instanceof ServerPlayer rider) {
-                ModAdvancementTracker.award(rider, ModAdvancementIds.TENSORA_RAM_HIT);
+                ModAdvancementTracker.trigger(rider, ModAdvancementIds.TENSORA_RAM_HIT);
             }
         }
     }
@@ -1324,6 +1324,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         this.getEntityData().set(DASH_DIR_X, (float) flat.x);
         this.getEntityData().set(DASH_DIR_Z, (float) flat.z);
         this.playOneShot("ram");
+        this.level().broadcastEntityEvent(this, TensoraProfile.EVENT_DASH_START);
         if (useCharge) {
             this.dashCharges--;
             this.dashRechargeTimer = 0;
@@ -1391,15 +1392,15 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         return this.level().getEntitiesOfClass(
                         LivingEntity.class,
                         sweep.inflate(1.0D),
-                        living -> this.isValidDashVictim(living)
+                        living -> this.isValidRidingAttackTarget(living)
                                 && sweep.intersects(living.getBoundingBox().inflate(0.25D))
                 ).stream()
                 .min(Comparator.comparingDouble(this::distanceToSqr))
                 .orElse(null);
     }
 
-    /** dash 可撞击：非友方、非骑手/乘客的存活生物。 */
-    private boolean isValidDashVictim(LivingEntity living) {
+    /** 骑乘攻击可命中：非友方、非骑手/乘客的存活生物。 */
+    private boolean isValidRidingAttackTarget(LivingEntity living) {
         if (living == this || !living.isAlive() || this.isAlliedTo(living)) {
             return false;
         }
@@ -1547,7 +1548,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
                 } else if (!layAssigned) {
                     member.setAnimation("lay");
                     layAssigned = true;
-                } else if (!nibbleAssigned) {
+                } else if (!nibbleAssigned && form != TensoraForm.EGG) {
                     member.setAnimation("nibble");
                     nibbleAssigned = true;
                 }
@@ -1645,7 +1646,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         TensoraForm form = this.getForm();
         super.aiStep();
         if (this.level().isClientSide) {
-            TensoraClientFeedback.tickClient(this);
+            TensoraClientHooks.tickClient(this);
             this.tickClientDash();
             return;
         }
@@ -1665,6 +1666,9 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         }
         this.tickNoticePlayer();
         if (this.level() instanceof ServerLevel combatLevel) {
+            if (this.temptedVoiceCooldown > 0) {
+                this.temptedVoiceCooldown--;
+            }
             this.tickLuanluanAmmo();
             this.tickDashCharges();
             this.tickLuanluanBurst(combatLevel);
@@ -1736,7 +1740,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
                 }
             }
             switch (form) {
-                case EGG -> this.playOneShot("hurt");
+                case EGG -> this.playOneShot(this.isSitting() ? "hurt_sit" : "hurt");
                 case TENSORA, KING -> this.playOneShot("rock_40");
                 case LUANLUAN -> this.playOneShot("startle");
             }
@@ -1885,11 +1889,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         }
     }
 
-    public void triggerRidingAbility(ServerPlayer rider) {
-        this.triggerRidingAbility(rider, null);
-    }
-
-    /** 骑乘 dash 键：朝瞄准目标或准星方向发动 dash（充能/弹药消耗由 tryStartDash 处理）。 */
+    /** 骑乘喷射键：自动锁定目标发射栾栾喷射，无目标时朝准星落点喷射。 */
     public void triggerRidingDash(ServerPlayer rider) {
         if (!(this.level() instanceof ServerLevel)
                 || this.getForm() != TensoraForm.TENSORA
@@ -1898,11 +1898,10 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
                 || this.getControllingPassenger() != rider) {
             return;
         }
-        LivingEntity target = this.findRidingTarget(rider);
-        this.tryStartDash(rider, target != null && this.distanceToSqr(target) <= 400.0D ? target : null);
+        this.tryStartDash(rider, this.findRidingTarget(rider));
     }
 
-    public void triggerRidingAbility(ServerPlayer rider, @Nullable LivingEntity preferredTarget) {
+    public void triggerRidingShot(ServerPlayer rider) {
         if (!(this.level() instanceof ServerLevel level)
                 || this.getForm() != TensoraForm.TENSORA
                 || !this.isTame()
@@ -1910,27 +1909,23 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
                 || this.getControllingPassenger() != rider) {
             return;
         }
-        LivingEntity target = preferredTarget != null && preferredTarget.isAlive()
-                ? preferredTarget
-                : this.findRidingTarget(rider);
-        if (target != null) {
-            double distanceSq = this.distanceToSqr(target);
-            if (distanceSq <= 36.0D && this.tryStartDash(rider, target)) {
-                return;
-            }
-            if (this.shotCooldown <= 0 && this.shotBurstRemaining <= 0 && this.luanluanAmmo > 0) {
-                this.fireLuanluanShot(level, target);
-                this.shotCooldown = TensoraProfile.LUANLUAN_BURST_COOLDOWN_TICKS;
-                return;
-            }
+        if (this.shotCooldown > 0 || this.shotBurstRemaining > 0 || this.luanluanAmmo <= 0) {
             return;
         }
-        if (this.shotCooldown <= 0 && this.shotBurstRemaining <= 0 && this.luanluanAmmo > 0) {
-            Vec3 look = rider.getLookAngle();
-            if (look.lengthSqr() > 0.001D) {
-                this.fireLuanluanBurstAlong(level, this.resolveRiderAim(level, rider, look), TensoraProfile.LUANLUAN_SHOT_DAMAGE_TENSORA);
-                this.shotCooldown = TensoraProfile.LUANLUAN_BURST_COOLDOWN_TICKS;
-            }
+        LivingEntity target = this.findRidingTarget(rider);
+        if (target != null) {
+            this.fireLuanluanShot(level, target);
+            this.shotCooldown = TensoraProfile.LUANLUAN_BURST_COOLDOWN_TICKS;
+            return;
+        }
+        Vec3 look = rider.getLookAngle();
+        if (look.lengthSqr() > 0.001D) {
+            this.fireLuanluanBurstAlong(
+                    level,
+                    this.resolveRiderAim(level, rider, look),
+                    TensoraProfile.LUANLUAN_SHOT_DAMAGE_TENSORA
+            );
+            this.shotCooldown = TensoraProfile.LUANLUAN_BURST_COOLDOWN_TICKS;
         }
     }
 
@@ -1949,12 +1944,12 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         Vec3 look = rider.getLookAngle();
         LivingEntity best = null;
         double bestDot = 0.55D;
-        for (Monster monster : this.level().getEntitiesOfClass(
-                Monster.class,
+        for (LivingEntity candidate : this.level().getEntitiesOfClass(
+                LivingEntity.class,
                 rider.getBoundingBox().inflate(32.0D),
-                monster -> monster.isAlive() && rider.hasLineOfSight(monster)
+                living -> this.isAutoRidingTarget(living) && rider.hasLineOfSight(living)
         )) {
-            Vec3 to = monster.getBoundingBox().getCenter().subtract(eye);
+            Vec3 to = candidate.getBoundingBox().getCenter().subtract(eye);
             double distance = to.length();
             if (distance < 0.5D || distance > 32.0D) {
                 continue;
@@ -1962,22 +1957,32 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
             double dot = to.scale(1.0D / distance).dot(look);
             if (dot > bestDot) {
                 bestDot = dot;
-                best = monster;
+                best = candidate;
             }
         }
         return best;
+    }
+
+    private boolean isAutoRidingTarget(LivingEntity living) {
+        if (!this.isValidRidingAttackTarget(living)) {
+            return false;
+        }
+        return living instanceof Monster
+                || (living instanceof TensoraEntity other
+                && other.getForm() == TensoraForm.KING
+                && !other.isTame());
     }
 
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
         if (this.getForm() == TensoraForm.KING && source.getEntity() instanceof ServerPlayer serverPlayer) {
-            ModAdvancementTracker.award(serverPlayer, ModAdvancementIds.TENSORA_ROOT);
-            ModAdvancementTracker.award(serverPlayer, ModAdvancementIds.TENSORA_DEFEAT_KING);
+            ModAdvancementTracker.trigger(serverPlayer, ModAdvancementIds.TENSORA_ROOT);
+            ModAdvancementTracker.trigger(serverPlayer, ModAdvancementIds.TENSORA_DEFEAT_KING);
         }
         if (this.hasScarf() && source.getEntity() instanceof ServerPlayer serverPlayer) {
-            ModAdvancementTracker.award(serverPlayer, ModAdvancementIds.TENSORA_ROOT);
-            ModAdvancementTracker.award(serverPlayer, ModAdvancementIds.TENSORA_SCARF_DROP);
+            ModAdvancementTracker.trigger(serverPlayer, ModAdvancementIds.TENSORA_ROOT);
+            ModAdvancementTracker.trigger(serverPlayer, ModAdvancementIds.TENSORA_SCARF_DROP);
         }
     }
 
@@ -2012,7 +2017,7 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
 
     private static void awardAdvancement(Player player, String advancementId) {
         if (player instanceof ServerPlayer serverPlayer) {
-            ModAdvancementTracker.award(serverPlayer, advancementId);
+            ModAdvancementTracker.trigger(serverPlayer, advancementId);
         }
     }
 
@@ -2029,9 +2034,9 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
 
     @Override
     public void handleEntityEvent(byte status) {
-        if (status >= TensoraProfile.EVENT_ATTACK_RAPID_BURST_SHOTS && status <= TensoraProfile.EVENT_HATCH) {
+        if (status >= TensoraProfile.EVENT_ATTACK_RAPID_BURST_SHOTS && status <= TensoraProfile.EVENT_TEMPTED) {
             if (this.level().isClientSide) {
-                TensoraClientFeedback.handleClientEntityEvent(this, status);
+                TensoraClientHooks.handleEntityEvent(this, status);
             }
             return;
         }
@@ -2044,6 +2049,15 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
 
     void silencePlayerNotice() {
         this.noticedPlayer = true;
+    }
+
+    /** 被最爱食物吸引并开始跟随时触发一次发现食物语音。 */
+    void onTemptedByFood() {
+        if (this.level().isClientSide || this.temptedVoiceCooldown > 0) {
+            return;
+        }
+        this.temptedVoiceCooldown = TensoraProfile.TEMPT_VOICE_COOLDOWN_TICKS;
+        this.level().broadcastEntityEvent(this, TensoraProfile.EVENT_TEMPTED);
     }
 
     private void tickNoticePlayer() {
@@ -2112,32 +2126,32 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putString(TAG_FORM, this.getForm().id());
-        tag.putString(TAG_ANIMATION, this.getAnimation());
-        tag.putString(TAG_EXPRESSION, this.getEntityData().get(EXPRESSION));
-        tag.putBoolean(TAG_CAT_EARS, this.hasCatEars());
-        tag.putBoolean(TAG_SCARF, this.hasScarf());
-        tag.putBoolean(TAG_NO_FEET, this.hasNoFeet());
-        tag.putBoolean(TAG_NO_LEFT_FOOT, this.isLeftFootHidden());
-        tag.putBoolean(TAG_NO_RIGHT_FOOT, this.isRightFootHidden());
-        tag.putString(TAG_ONE_SHOT, this.getOneShotAnimation());
-        tag.putInt(TAG_ONE_SHOT_START, this.getOneShotStartTick());
-        tag.putInt(TAG_KING_VARIANT, this.getKingVariant());
-        tag.putInt(TAG_HATCH_TIMER, this.hatchTimer);
-        tag.putBoolean(TAG_SITTING_LEGACY, this.isOrderedToSit());
-        tag.putBoolean(TAG_NOTICED_PLAYER, this.noticedPlayer);
-        tag.putBoolean(TAG_HERD_PENDING, this.herdSpawnPending);
+        tag.putString(TensoraNbt.FORM, this.getForm().id());
+        tag.putString(TensoraNbt.ANIMATION, this.getAnimation());
+        tag.putString(TensoraNbt.EXPRESSION, this.getEntityData().get(EXPRESSION));
+        tag.putBoolean(TensoraNbt.CAT_EARS, this.hasCatEars());
+        tag.putBoolean(TensoraNbt.SCARF, this.hasScarf());
+        tag.putBoolean(TensoraNbt.NO_FEET, this.hasNoFeet());
+        tag.putBoolean(TensoraNbt.NO_LEFT_FOOT, this.isLeftFootHidden());
+        tag.putBoolean(TensoraNbt.NO_RIGHT_FOOT, this.isRightFootHidden());
+        tag.putString(TensoraNbt.ONE_SHOT, this.getOneShotAnimation());
+        tag.putInt(TensoraNbt.ONE_SHOT_START, this.getOneShotStartTick());
+        tag.putInt(TensoraNbt.KING_VARIANT, this.getKingVariant());
+        tag.putInt(TensoraNbt.HATCH_TIMER, this.hatchTimer);
+        tag.putBoolean(TensoraNbt.SITTING_LEGACY, this.isOrderedToSit());
+        tag.putBoolean(TensoraNbt.NOTICED_PLAYER, this.noticedPlayer);
+        tag.putBoolean(TensoraNbt.HERD_PENDING, this.herdSpawnPending);
         ItemStack carried = this.getCarriedItem();
         if (!carried.isEmpty()) {
-            tag.put(TAG_CARRIED_ITEM, carried.save(this.level().registryAccess()));
+            tag.put(TensoraNbt.CARRIED_ITEM, carried.save(this.level().registryAccess()));
         }
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
-        TensoraForm form = TensoraForm.fromId(tag.getString(TAG_FORM));
+        TensoraForm form = TensoraForm.fromId(tag.getString(TensoraNbt.FORM));
         this.getEntityData().set(FORM, form.ordinal());
-        int variant = tag.getInt(TAG_KING_VARIANT);
+        int variant = tag.getInt(TensoraNbt.KING_VARIANT);
         this.getEntityData().set(KING_VARIANT, variant);
         if (form == TensoraForm.KING && variant == KING_VARIANT_BATTLE_FACE) {
             this.setCustomName(Component.translatable("entity.ohyeah.tensora.battle_face"));
@@ -2145,26 +2159,26 @@ public class TensoraEntity extends TamableAnimal implements IShearable, PlayerRi
         }
         this.applyStageAttributes(form, false);
         super.readAdditionalSaveData(tag);
-        this.setAnimation(tag.getString(TAG_ANIMATION));
-        this.setExpression(tag.getString(TAG_EXPRESSION));
-        this.setCatEars(tag.getBoolean(TAG_CAT_EARS));
-        this.setScarf(tag.getBoolean(TAG_SCARF));
-        this.setNoFeet(tag.getBoolean(TAG_NO_FEET));
-        this.setLeftFootHidden(tag.getBoolean(TAG_NO_LEFT_FOOT));
-        this.setRightFootHidden(tag.getBoolean(TAG_NO_RIGHT_FOOT));
-        this.setOneShotAnimation(tag.getString(TAG_ONE_SHOT));
-        this.getEntityData().set(ONE_SHOT_START, tag.getInt(TAG_ONE_SHOT_START));
-        this.hatchTimer = tag.getInt(TAG_HATCH_TIMER);
-        this.noticedPlayer = tag.getBoolean(TAG_NOTICED_PLAYER);
-        this.herdSpawnPending = tag.getBoolean(TAG_HERD_PENDING);
-        if (tag.contains(TAG_CARRIED_ITEM, Tag.TAG_COMPOUND)) {
+        this.setAnimation(tag.getString(TensoraNbt.ANIMATION));
+        this.setExpression(tag.getString(TensoraNbt.EXPRESSION));
+        this.setCatEars(tag.getBoolean(TensoraNbt.CAT_EARS));
+        this.setScarf(tag.getBoolean(TensoraNbt.SCARF));
+        this.setNoFeet(tag.getBoolean(TensoraNbt.NO_FEET));
+        this.setLeftFootHidden(tag.getBoolean(TensoraNbt.NO_LEFT_FOOT));
+        this.setRightFootHidden(tag.getBoolean(TensoraNbt.NO_RIGHT_FOOT));
+        this.setOneShotAnimation(tag.getString(TensoraNbt.ONE_SHOT));
+        this.getEntityData().set(ONE_SHOT_START, tag.getInt(TensoraNbt.ONE_SHOT_START));
+        this.hatchTimer = tag.getInt(TensoraNbt.HATCH_TIMER);
+        this.noticedPlayer = tag.getBoolean(TensoraNbt.NOTICED_PLAYER);
+        this.herdSpawnPending = tag.getBoolean(TensoraNbt.HERD_PENDING);
+        if (tag.contains(TensoraNbt.CARRIED_ITEM, Tag.TAG_COMPOUND)) {
             this.setCarriedItem(ItemStack.parseOptional(
                     this.level().registryAccess(),
-                    tag.getCompound(TAG_CARRIED_ITEM)
+                    tag.getCompound(TensoraNbt.CARRIED_ITEM)
             ));
         }
-        if (tag.contains(TAG_SITTING_LEGACY)) {
-            this.setOrderedToSit(tag.getBoolean(TAG_SITTING_LEGACY));
+        if (tag.contains(TensoraNbt.SITTING_LEGACY)) {
+            this.setOrderedToSit(tag.getBoolean(TensoraNbt.SITTING_LEGACY));
         }
         if (form == TensoraForm.LUANLUAN) {
             if (this.hatchTimer <= 0) {
